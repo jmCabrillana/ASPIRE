@@ -280,10 +280,66 @@ calibration constant (no object poses), and trained-suite recordings of the same
 the untouched \texttt{libero\_10\_lan}. (iv) One session, one checkpoint; development episodes were screened many times, which is why
 only the held-out numbers are claimed.
 
+\section{Results of sessions 2 and 3: swapped layouts from inside the network}\label{sec:session23}
+Two more unattended sessions (2026-10-27 and 2026-10-30, 8\,h each) aimed at internal interventions for the swapped layouts, where
+the frozen policy scores 0/30 on every task. The verification table above is regenerated from \texttt{library/INDEX.md} and shows
+the best program per task over all sessions (library version v099). Summed over the 25 verified perturbed tasks, held-out success is
+509/750 against 119/750 for the frozen policy.
+
+\paragraph{A closed-form motion interface.} The action expert's layer 0 holds a linear, task-independent code of planar motion; the
+Jacobian of the predicted chunk with respect to it, inverted in closed form (pseudo-inverse), moves the chunk by the requested
+amount (interface gain 1.00, E40). The same construction gives eight independent knobs: $x$, $y$, $z$, three rotations, grip and
+speed (E42). The gripper knob is about 30 times more selective than the single gripper neuron of session 1 (E44).
+
+\paragraph{State-dependent internal control (paper target 2).} A controller that pushes the destination through this interface,
+switched on only while the object is held and with a feedback dose computed from the image-tracked offset, solves
+\texttt{spatial\_swap} 2 from 0/30 to 18/30 without moving the arm itself. Held-out ablations: always on 0/30, always on with
+feedback 0/30, gated with a fixed dose 0/30; only the gated, feedback version works. Pushing only in the last denoising steps keeps
+15/30: the destination is decided in the last 3--5 of the 10 flow steps, both for the policy's own reading of the instruction and for
+the override (82--96\% of the effect, E63--E64).
+
+\paragraph{Self-distillation (learning without demonstrations).} The controller's own successes train a LoRA adapter that then runs
+alone, with no program:
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+adapter & data & held-out \\
+\midrule
+\texttt{spatial\_swap} 2, full adapter & 6 controller successes & 28/30 \\
+\texttt{spatial\_swap} 2, one success (two different ones) & 16 action chunks, about 25\,s of training & 16/30, 19/30 \\
+\texttt{spatial\_swap} 2, expert layer 11 only (18.6k parameters) & 6 successes & 17/30 \\
+\texttt{spatial\_swap} 5, round 1 / 3 / 4 (own successes pooled) & 10 / 20 / 29 successes & 13 / 18 / 15 of 30 \\
+\texttt{spatial\_swap} 4, with a descend assist, round 1 / 3 & 6 / 14 successes & 10/30, 10/30 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Iterating on the students' own successes helps once and then plateaus. Distillation works because the teacher's actions stay close to
+what the policy already produces (E57). An adapter-size ladder on \texttt{spatial\_swap} 2 (development): 10k parameters 4/10, 19k
+7/10, 323k 9/10.
+
+\paragraph{Reuse and composition (paper target 3).} An adapter bank keyed on the first frame's VLM layer-2 activations picks the swap
+adapter only when the scene is swapped: \texttt{spatial\_swap} 2 22/30, while the trained layout keeps working (27/30 against frozen
+23/30); the same adapter left on breaks the trained layout (0/10, development). On a combination never used in development, the
+paraphrased instruction of \texttt{spatial\_lan} 5 on the swapped layout of \texttt{spatial\_swap} 5, the language rewrite rule and the
+layout adapter together reach 10/30; each alone scores 0/10 (development), because the adapter's correction is tied to the trained
+wording (E52). Caveat: this program selects its adapter by task id; the bank shows the selection can come from the image.
+
+\paragraph{Training-free weight edit.} A minimum-norm closed-form edit of expert layer 11's value projection, computed from 49
+observations of controller successes (no gradient training), plus a descend assist: \texttt{spatial\_swap} 2 7/30, \texttt{spatial\_swap}
+5 10/30. Weaker than trained adapters on task 2, close to them on task 5.
+
+\paragraph{Mechanisms.} Release is a global phase judgement, not a local wrist-image cue (E43); hovering above the target comes from
+receding-horizon procrastination: every new chunk postpones the descent (E47); the swap bottleneck is the descent, opened only within
+about 10\,cm of the memorised place point (E54, E60--E61); the internal levers steer the policy well within 15--20\,cm of its memorised
+behaviour and break beyond (\texttt{spatial\_swap} 1, 3, 6, 8 stay at 0). Steering and adapters add up (E45), but two adapters merged
+into one model overshoot (1/10, the same correction summed), a multi-task adapter gives no free lunch, and offline proxy metrics
+misled twice (the merged composite and the first closed-form edit looked good offline and failed in closed loop).
+
 \section{Plan}
 \begin{enumerate}
 \item \textbf{Done:} baseline; tools (lab, neurons, interpretability, edits, adapters, open programs); first research session
-(Section~\ref{sec:session1}).
+(Section~\ref{sec:session1}); two sessions on swapped layouts with internal control, self-distillation, an adapter bank and
+closed-form edits (Section~\ref{sec:session23}).
 \item \textbf{Library transfer} (running next): the same agent and budget (2\,h) on two unseen \texttt{libero\_10\_lan} tasks, once
 with the seed library and once with the grown library; repeat on more unseen tasks if the signal is clear.
 \item \textbf{Equal-budget learning baseline}: plain LoRA fine-tuning with the same number of simulator episodes and successes that a

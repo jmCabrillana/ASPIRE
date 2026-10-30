@@ -63,7 +63,9 @@ def sweeps() -> str:
 
 
 KIND = {"canon": "text rewrite", "lexedit": "in-network edit (live)", "lexfacts": "in-network edit (stored fact)",
-        "carry_handback": "hybrid hand-back", "approach_handback": "hybrid hand-back"}
+        "carry_handback": "hybrid hand-back", "approach_handback": "hybrid hand-back",
+        "dest_swap": "internal controller", "kbdistil": "self-distilled adapter", "swap_bank": "adapter bank",
+        "compose": "composition", "closedform": "closed-form weight edit"}
 
 
 def verified() -> str:
