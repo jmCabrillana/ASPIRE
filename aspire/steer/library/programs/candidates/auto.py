@@ -4,13 +4,18 @@
            Precompute the rewrites first: library/tools/precompute_canon.py <suite> (one process).
 - *_swap -> carry_handback4 (carry_handback2 + nudge-and-retry) when library/references/<trained suite>__<task>.npz exists (built by tools/make_reference.py from
            the frozen policy's own successful trained-suite runs with --save-obs --trace); otherwise the frozen VLA.
+           If library/adapters/registry.json lists a verified self-distilled adapter for this suite:task (session 3, E50), that
+           adapter is attached instead (programs/candidates/adapter.py; spatial_swap 2: 28/30 held-out vs carry_handback2 20/30).
 - other  -> frozen VLA."""
 import importlib.util
+import json
+import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REF = HERE.parents[1] / "references"
-DESCRIPTION = "dispatcher: canon_v16 for *_lan, carry_handback4 for *_swap (if a reference exists)"
+DESCRIPTION = "dispatcher: canon_v16 for *_lan; registered self-distilled adapter, else carry_handback4, for *_swap"
+REGISTRY = HERE.parents[1] / "adapters" / "registry.json"
 import sys as _sys
 _suite = _sys.argv[_sys.argv.index("--suite") + 1] if "--suite" in _sys.argv else ""
 N_ACTION_STEPS = 10 if _suite.endswith("_swap") else None     # read by run_program at import (the swap hybrid replans every 10)
@@ -28,6 +33,11 @@ def _choice(ctx):
     s = ctx.task.suite
     if s.endswith("_lan"):
         return "canon_v16"
+    if s.endswith("_swap") and REGISTRY.exists():
+        reg = json.loads(REGISTRY.read_text()).get(f"{s}:{ctx.task.task_id}")
+        if reg:
+            os.environ["STEER_ADAPTER"] = reg["adapter"]
+            return "adapter"
     if s.endswith("_swap") and (REF / f"{s[:-5]}__{ctx.task.task_id}.npz").exists():
         return "carry_handback4"
     return None

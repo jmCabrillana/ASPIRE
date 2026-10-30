@@ -42,3 +42,17 @@ bowl). Frozen success 0.0 everywhere.
   2 5/5, 9 4/5, 4 3/5, 5 1/5. Failure modes:
   tracking misses (confident zero-shift matches when another object now stands at the old spot, E30) and occasional
   wandering after the hand-back.
+
+## Session 3 (2026-10-30): corrections and new entries
+- **Success fires on CONTACT of the held object** (E54): in every success (frozen VLA on trained tasks, kb, distilled adapters)
+  the gripper is still closed at the success step. Placing = lowering the held bowl onto the plate; the release is never needed
+  for 'On'. The hover failures hover 4-10 cm too HIGH. (Earlier notes above about 'the policy releases only when it sees the
+  destination' describe the VLA's gripper plan, which is real (E43, E47) but not what success requires.)
+- Internal controller with the 8-knob interface (`dest_swap_kb.py`): spatial_swap 2 held-out 18/30 (2-column interface 9/30).
+- **Self-distillation** (`kbdistil_swap2.py`): adapter trained on 6 kb successes, alone: 28/30 held-out (best). It memorises the
+  new place point for the instruction (E52); per-task; sample efficiency in JOURNAL E51.
+- Gating matters: lever always on (also during the reach) 0/10 vs gated on holding 4/10 (same eps).
+- Assists on top of an adapter (adapter_ra.py): gripper knob (release assist) or z knob (descend assist) fired when the hand stalls
+  after the transport: swap 4 adapter alone 0/10, + release 2/10, + descend 4/10 (dev eps 10-19).
+- Grasp retargeting (swap_pp.py): reach knobs dosed by the tracked pick offset make the VLA grasp moved objects (goal_swap, 21/25
+  grasps) but goal_swap place tracking fails (0/25).

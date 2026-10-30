@@ -18,6 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[2]
 PANEL = [("libero_goal_lan", t) for t in (0, 3, 5, 6, 7, 8)] + [("libero_spatial_lan", t) for t in (0, 1, 4, 7)] + \
         [("libero_spatial_swap", t) for t in (0, 1, 2, 7)] + [("libero_goal_swap", t) for t in (1, 9)]
+PANEL2 = [("libero_spatial_swap", t) for t in (4, 5, 9)]   # session 3: swap tasks outside PANEL where the library changed
 EPS = "0-4"
 OUT = HERE / "outputs" / "panel"
 
@@ -41,22 +42,23 @@ def make_arm(version: str) -> Path:
     return dest
 
 
-def frozen() -> dict:
+def frozen(panel=None) -> dict:
     res = {}
-    for s, t in PANEL:
+    for s, t in (PANEL if panel is None else panel):
         eps = json.loads((HERE / "outputs" / "baseline" / f"{s}__{t}.json").read_text())["episodes"]
         res[f"{s}:{t}"] = sum(e["success"] for e in eps if e["episode"] <= 4)
     return res
 
 
-def run(version: str) -> dict:
+def run(version: str, panel=None, name="panel.json") -> dict:
+    panel = PANEL if panel is None else panel
     dest = make_arm(version)
     auto = dest / "library" / "programs" / "candidates" / "auto.py"
-    path = dest / "panel.json"
+    path = dest / name
     res = json.loads(path.read_text()) if path.exists() else {}
     if not auto.exists():
-        res = frozen()
-    for s, t in PANEL:
+        res = frozen(panel)
+    for s, t in panel:
         key = f"{s}:{t}"
         if key in res:
             continue
@@ -97,6 +99,9 @@ if __name__ == "__main__":
     arg = sys.argv[1]
     if arg == "table":
         print(table())
+    elif arg == "panel2":                  # panel2 <version>: PANEL2 tasks, written to outputs/panel/<version>/panel2.json
+        print(sys.argv[2], run(sys.argv[2], PANEL2, "panel2.json"))
+        print("frozen", frozen(PANEL2))
     elif arg == "frozen":
         print(frozen())
     else:

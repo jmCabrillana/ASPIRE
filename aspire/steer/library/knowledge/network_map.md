@@ -42,6 +42,17 @@ cross-attend to the prefix KV of the same layer index. Actions: 7-d, world-align
 | the REACH uses the same code | on reaching observations the endpoint Jacobian at expert L0 is as consistent (cos 0.94), rank ~2, aligned with the holding one (cos 0.86); pinv gain 0.92 on unseen tasks | E41 |
 | closed loop with the code | gated on holding, the VLA carries and releases ~7.5 cm away by itself (dose 1, E37b); for 15 cm swaps open loop drifts in x and never releases, integral feedback on the lever input succeeds 3/5 (spatial_swap 2) | dest_swap_fb |
 
+| THE WHOLE ACTION is 8 closed-form knobs | expert L0 (also L4/L8): Jacobians of endpoint x/y/z, early rotation rx/ry/rz, gripper and speed are consistent across observations (cos 0.9 for x/y/z/grip, 0.7-0.85 rotations, 0.5 speed), full rank, nearly orthogonal; pinv knobs move each feature with gain 0.86-1.10 on unseen tasks, cross-talk < 0.1 (speed leaks into x/y); transfer to goal-suite scenes (0.85-1.15). Knobs on the EXECUTED motion (first 10 steps) also exist (gain 0.88-0.94) | E42, E42b, E49 |
+| knobs and adapters compose linearly | with a LoRA adapter attached, the frozen-model knobs keep gain 0.73-1.02 and effects add (error mostly < 10%) | E45 |
+| knobs are DENSE in neurons | OMP of each knob column with expert-L0 down-projection columns: 1 neuron 1-5% of the gain, 64 neurons ~50%, 256 (of 2048) 84-94% | E55 |
+| the natural destination is NOT in the expert MLP stream | patching the expert L0/L4/L8 MLP output of instruction B into A reproduces -0.11..0.00 of the destination change: the destination is re-read from the prefix by cross-attention; the knobs are a control input that overrides it | E58 |
+| distillability = closeness to the policy's own actions | frozen-VLA loss on training chunks: internal-controller successes carry 0.58 / reach 0.16 vs program-carry hybrids 1.07 / 0.52 (trained 0.08 / 0.12) | E57 |
+| adapters for the same correction add | merged weight deltas of the swap-2 and swap-5 adapters reproduce 0.90-0.92 of the shift on both tasks (each alone 0.38-0.67) | E59 |
+| knobs act at the END of denoising | applied at single flow steps: step 9 (t 0.1) 57-73% of the effect, last 3 steps 83-96%, first 5 steps <= 6%: early perturbations are washed out (contractive flow toward the plan) | E63 |
+| the destination is READ at the end of denoising too | swapping another instruction's prefix KV at the last 5 flow steps reproduces 94% of its destination, first 5 steps 6% | E64 |
+| the descent gate has a capture radius | the VLA plans the place descent when its believed eef is within ~10 cm of the memorised place point (75-84%), 13-20 cm 32%, > 20 cm 0% | E61 |
+| the adapter's correction is distributed | per-layer ablation of the self-distilled adapter: no layer > 12%, removing one <= 17% (L11, L14, L13, L0); value projections 0.66 vs query 0.28 | E62 |
+
 ## Phase (reach vs transport)
 | what | where | evidence |
 |---|---|---|
@@ -52,11 +63,22 @@ cross-attend to the prefix KV of the same layer index. Actions: 7-d, world-align
 |---|---|---|
 | gripper timing | a single action-expert neuron, L4 #1855: dose -1 keeps the gripper open (no close in the chunk), dose +2 closes it at once; threshold behaviour (+1 no effect) | E28 |
 
+| gripper knob (closed form) | gripper column of the E42 pinv at expert L0: dose -1 opens on 100% of holding obs with 0.4-0.8 cm motion side effect; neuron #1855 needs dose -2 and moves the endpoint 22-25 cm: the single neuron is entangled with the motion | E44 |
+| gripper timing is a SWITCH | the soft 'steps before release' feature has a consistent Jacobian but a bistable response (dose -2 nothing, -4 release at step 0): no graded clock at L0 | E48 |
+| what decides the release | a global phase judgement: robust to 8 cm state shifts and 32 px image shifts at the trained pre-release moment; delayed by transport-phase images (both: release_at 8 -> 30) or a far state (-> 18-21) | E43 |
+| receding-horizon procrastination | in-distribution the planned release counts down -10.2 steps per 10-step re-plan; in steered swap hovers it stays ~32-36 steps ahead at every re-plan (P(within executed 10 steps) 0.00-0.11) and only 1.7 of 13 cm planned motion falls in the executed part: the hover is a frozen countdown | E47 |
+
 ## Vision
 | what | where | evidence |
 |---|---|---|
 | object identity per location | SigLIP patch features (vision tower, before the connector) match the same object after it moved (cos 0.26-0.54 for the bowl) | E08, E14 |
 | noun -> image grounding in the VLM | attention from 'bowl'/'stove' tokens to agentview patches is diffuse (3-19% of the noun's attention) and does not track moved objects | E07 |
+
+
+## Adapters (what a distilled adapter learns)
+| what | where | evidence |
+|---|---|---|
+| self-distilled swap adapter (expert q/v, rank 8, 6 kb successes) | reproduces 0.65 of the lever's place shift by itself; the shift is a memorised offset (present with trained-layout images: -9.3 vs -11.4 cm; halves with another instruction) - task-specific learning, not perception; does not transfer to spatial_swap 4 (0/10), weakly to 5 (2/10) | E50, E52, sim |
 
 ## Behaviour statistics
 | what | evidence |

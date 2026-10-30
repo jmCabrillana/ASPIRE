@@ -94,6 +94,59 @@ by the LM (0/10); goal_lan 3 needs a two-step skill (drawer opens with 'open the
 | `directions/reach_pinv_L0.pt` | E41: same closed-form interface computed on REACHING observations (retargets the predicted reach) | offline gain 0.92 on unseen tasks; not yet used in a program |
 | programs `dest_vector.py`, `dest_swap.py`, `dest_swap_fb.py`, `dest_swap_fb2.py` (v4b: feedback after the transport, latched lever) | the VLA does all motion; the program sets its INTERNAL destination: lever at expert L0 gated on holding, dose = tracked offset (image), optional integral feedback on the lever input near the goal (FB, FB_RADIUS) | E37b: +7.1..7.9 cm closed-loop shift (trained scene, 3/3); spatial_swap 2: open loop 0/2, feedback 3/5 dev (frozen 0/10), VERIFY requested; fb2: spatial_swap 4 1/1 |
 
+
+## knobs.py: closed-form action knobs at the action expert (session 3)
+
+| function | what | evidence |
+|---|---|---|
+| `knobs.load(phase, layer, kind)` / `knobs.vector(K, x=, y=, z=, rx=, ry=, rz=, grip=, speed=)` | stored pinv knobs (E42 `knobs_{reach,transport,prerelease}_L{0,4,8}.pt`; E49 `early_{transport,reach}_L0.pt`); vector for wanted feature changes, the other features held | E42: gain 0.86-1.10 per feature on unseen tasks, cross-talk < 0.1; E42b goal scenes 0.85-1.15; E49 executed-motion knobs gain 0.88-0.94 |
+| `knobs.install(ctx, layer, get_vec)` | hook that adds a per-chunk vector at an expert layer's MLP output (all action tokens, all flow steps) | used by dest_swap_kb (held-out 18/30), swap_pp, dest_swap_v |
+| `knobs.predict(ctx, obs)` | the VLA's own chunk inside a program (one extra forward pass, queue untouched) -> model-predictive doses | dest_swap_mpc / dest_swap_v |
+| `knobs.features(chunk)` | E42 + early features + release_at of an unnormalised chunk | E47 |
+| `knobs.build(lab, items, layer, feats)` | new knobs from any observations (Jacobian per obs, pinv of the mean) in seconds | rebuilt from 20 obs: cos 0.87-0.99 with the stored knobs |
+| gripper knob = release lever | `vector(K, grip=-1.5)` | E44: opens on 100% of holding obs, 0.6 cm side effect (neuron #1855: 22-25 cm) |
+
+## Self-distillation recipe (session 3, E50)
+Run a purely internal controller (e.g. `dest_swap_kb.py`) with `--save-obs` on dev episodes, train a rank-8 expert q/v LoRA on its
+successes (`KEEP_LABEL=1 tools/train_adapter.py <name> expert 300 <npz...>`), attach it alone (`programs/candidates/adapter.py`,
+`STEER_ADAPTER=<name>`, `--n-action-steps 10`). spatial_swap 2: 6 successes -> 9/10 unseen eps (teacher 4/10); 2 successes -> 3/10
+(swap 4); 1 -> 1/10 (swap 0, 5). The adapter memorises the new destination for that instruction (E52), it does not transfer to
+other layouts. Works because every training action is the VLA's own (hybrid program-carry data gave 1/10 in session 1).
+
+
+## Session 3 programs (programs/candidates/) and their evidence
+
+| program | what | evidence |
+|---|---|---|
+| `dest_swap_kb.py` | internal swap controller: tracked offset -> E42 knobs (x, y; others held) while holding, integral feedback, gripper-knob release | spatial_swap 2 **held-out 18/30** (frozen 0/30) |
+| `kbdistil_swap2.py` | adapter self-distilled from 6 kb successes, alone | spatial_swap 2 **held-out 28/30** |
+| `kbdistil_all_swap5.py` | adapter from 10 self-generated successes (dev eps 0-19), alone | spatial_swap 5 **held-out 13/30** |
+| `kbdistil_all_swap4_descend.py` | adapter (6 successes) + descend assist | spatial_swap 4 **held-out 10/30** |
+| `adapter_ra.py` | adapter + assist fired when the hand stalls after the transport (ASSIST=release: gripper knob, gate = VLA's own plan does not count down; ASSIST=descend: z knob) | swap 4 dev: alone 0/10, release 2/10, descend 4/10 |
+| `adapter_ra.py` options | COMPOSITE=<name> (apply a composite too), PHASE_GATE=1 (adapter on only after the grasp), RA_ADAPTER=none | closed-form edit + descend 3/10 dev; phase gate hurts (2/10 vs 6/10) |
+| `closedform_swap2_descend.py`, `closedform_swap5_descend.py` | E71 training-free closed-form edit of expert L11 v_proj (composite) + descend assist | **held-out 7/30 (swap 2), 10/30 (swap 5)** |
+| `swap_bank.py` | AdapterBank of the swap adapters retrieved per episode from VLM-L2 agentview-token activations (keys `adapters/bank_keys.pt`); trained layouts -> no adapter | retrieval 30/30; swap 2/4/5 5/5, 3/5, 3/5; trained layouts = frozen |
+| `adapters/registry.json` + `auto.py` | verified self-distilled adapters used by the entry point for their suite:task | swap 2, swap 5 |
+| `dest_swap_kb3.py` | kb + descend assist | swap 4 3/5, others no gain (x/y precision) |
+| `dest_swap_mpc.py`, `dest_swap_v.py`, `dest_swap_vh.py`, `dest_swap_kb2.py` | model-predictive / executed-motion / hand-back / stall-feedback variants | negative or task-specific (JOURNAL 21:00-21:40) |
+| `swap_pp.py` | full internal pick + place: reach knobs dosed by the tracked pick offset, then kb | goal_swap: grasps the moved object 21/25, 0/25 success (place tracking) |
+| `open_knob_place.py` | goal_lan 3 composition: open drawer (VLA), pose reset, the VLA's own trained carry retargeted into the self-located drawer by the knobs | 0/25 (bowl lands on the drawer front: rim-grasp offset) |
+| `dest_explore.py` | perception-free exploration of the internal destination (grid of knob offsets) | swap 1 0/20 (pick moved too) |
+| `compose_lan_swap.py` | composition test: paraphrase (spatial_lan T) x swapped layout (spatial_swap T): canon rewrite + registered adapter | swap 5: **held-out 10/30** (each entry alone 0/10 dev) |
+| `kbdistil_r3_swap5.py`, `kbdistil_r4_swap5.py`, `kbdistil_r3_swap4_descend.py` | iterated self-distillation rounds (students' own successes pooled) | swap 5 round 3 **held-out 18/30** (round 2 13/30); swap 4 round 3 10/30 (= round 2) |
+| `dest_swap_kb_fixeddose.py`, `dest_swap_kb_always.py` | gating ablations of dest_swap_kb (fixed dose; always on + fixed dose) | dev 0/10 each vs 4/10; held-out requested |
+| `swap_vel.py` | reach knobs + executed-motion (velocity) knobs for large moves; HYP=exchange (offsets from the reference only) | swap 1: 0/10 (no lift after off-memory grasps, drops) |
+| `composite_apply.py` | apply a stored composite (`library/composites/`) | merged swap2+swap5 adapters: 1/10 (overshoot) |
+| `kbdistil_swap2_one_k1a.py`, `_k1b.py` | adapters from ONE self-generated success | spatial_swap 2 **held-out 16/30, 19/30** |
+| `adapter_min.py`, `kbdistil_swap2_L11.py` | layer-restricted adapters (E69); L11 q/v only = 18.6k params | dev 7/10 (full 9/10); held-out requested |
+| `dest_swap_kb_alwaysfb.py` | ablation: lever always on with the same feedback | held-out 0/30 (2x2 with fixeddose 0/30, always 0/30, kb 18/30) |
+| `ch4_adapter.py` | carry_handback4 + self-distilled adapter | swap 4 5/10 = ch4 alone 5/10 |
+| `tools/relabel_distill.py` | E68: relabel hybrid carries with the VLA's own knob-steered chunks, then distil | swap 7 0/10 (raw hybrid data 4/10): negative |
+| `dest_swap_kb_late.py` | kb with the lever only at the last 3 flow steps (E63 in closed loop) | held-out 15/30 (kb 18/30, n.s.) |
+| `tools/curve.py` | held-out learning curve from INDEX.md -> notes/curve.md | 119/750 frozen -> 509/750 |
+| `tools/panel.py panel2 <version>` | second dev panel (spatial_swap 4, 5, 9) | v056 = v080 = 8/15 |
+
+
 ## Evaluation tools
 
 | tool | what |

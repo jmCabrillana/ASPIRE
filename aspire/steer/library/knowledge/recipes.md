@@ -24,6 +24,31 @@
    the twin (goal_lan 3 'put ... inside').
 
 ## A swapped layout (*_swap)
+
+### Session 3 recipe for a swapped layout (in order; evidence = held-out unless marked dev)
+1. Reference from the frozen policy's own trained-suite runs (tools/make_reference.py), as before.
+2. Internal teacher: `dest_swap_kb.py` (tracked offset -> E42 knobs while holding, feedback; the VLA performs every action).
+   spatial_swap 2: 18/30. Run it with `--save-obs` on ALL development episodes 0-19 (dev success 10-50% on swap 2/4/5).
+3. Self-distil: `KEEP_LABEL=1 tools/train_adapter.py <name> expert 300 <successful npz...>` (rank-8 expert q/v, ~25 s). Use it alone
+   (`programs/candidates/adapter.py` with STEER_ADAPTER, or a named copy like kbdistil_swap2.py). 6 successes: spatial_swap 2 28/30;
+   10: swap 5 13/30. Do NOT distil program-carry hybrids (E57: foreign actions, 1/10).
+4. If the student hovers above the target: add the descend assist (`adapter_ra.py ASSIST=descend PLANCHECK=0`: z knob when the hand
+   stalls after the transport). spatial_swap 4: 10/30. LIBERO succeeds on CONTACT of the held object (E54): no release needed.
+5. Several layouts sharing instructions: `swap_bank.py` (AdapterBank retrieved from VLM-L2 agentview-token activations; trained
+   layouts get no adapter): retrieval 30/30 dev. Adapters for the same move can be MERGED (E59 composite).
+6. When the teacher fails (tracking off by > 3 cm: spatial_swap 0/7/9; pick moved: 1, goal_swap) keep `carry_handback4.py`
+   (0: 8/30, 7: 18/30, 9: 17/30). The internal reach knobs make the VLA grasp a moved object (swap_pp.py), but goal_swap
+   destinations are not tracked reliably.
+7. WHEN and HOW STRONGLY matter (held-out 2x2 on swap 2): gated + feedback 18/30; gated + fixed dose, always + fixed, always +
+   feedback: 0/30 each.
+8. Sample efficiency: ONE self-generated success already gives 16-19/30 held-out (swap 2); a single-layer adapter (expert L11 q/v,
+   19k params) reaches 7/10 dev. Iterating with the students' own successes helped swap 5 (13 -> 18/30) but not swap 4.
+9b. Training-free alternative: a closed-form edit of expert L11 v_proj from a few teacher successes (lab/e71c_closed_form_task.py
+   TASK=<t>, composite + adapter_ra.py ASSIST=descend): swap 2 7/30, swap 5 10/30 held-out (weaker than a trained adapter).
+9. Data source matters: distil the VLA's OWN steered actions (internal controller), not program-carry hybrids (same task: 9/10 vs
+   2/10).
+
+### Earlier (sessions 1-2)
 Best so far: `carry_handback4.py` (destination moved, pick unchanged: spatial_swap 0 9/15, 2 5/5, 9 4/5, 4 3/5; v2 without
 the nudge search: 0/5 5/15, 4 8/15, 2 6/15); for a moved pick
 object `approach_handback.py` (under test). Key: let the VLA do the final alignment and release with its cameras SEEING the
