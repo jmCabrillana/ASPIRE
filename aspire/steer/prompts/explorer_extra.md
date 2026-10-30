@@ -1,4 +1,23 @@
-SESSION 2 FOCUS (from the operator). Start from the current library (read library/notes/SUMMARY.md, JOURNAL.md, knowledge/,
+SESSION 3 FOCUS (from the operator). Read library/notes/SUMMARY.md (both session blocks), the end of JOURNAL.md,
+knowledge/network_map.md, knowledge/discoveries.md, steerlib/README.md and INDEX.md first. Session 2 found a linear,
+task-independent planar motion code at action-expert layer 0 with a closed-form interface (Jacobian pseudo-inverse) and the first
+verified internal swap controller (dest_swap_fb, spatial_swap 2: 0/30 -> 9/30). This session aims at MORE COMPLEX discoveries:
+- STEERING x ADAPTER COMBINATIONS: adapters and internal levers working together, e.g. an adapter that makes the policy reliably
+  release on target while the destination interface steers where; adapters trained on self-generated steered successes (distil
+  the closed-loop controller into an adapter), then compared with and combined with the lever; AdapterBank switching by phase or
+  by internal signals; composite (Frankenstein) models that bundle edits, transplants and adapters; measure additivity and
+  interference of each pair.
+- THE RELEASE BOTTLENECK: the VLA hovers 1-4 cm from the target without letting go (every swap program). Find the internal
+  cause (what in the wrist image or the state blocks the release decision) and an internal fix (lever, edit, adapter, or the
+  gripper neuron gated on a learned probe).
+- GRASP RETARGETING: the planar code also serves reach (cos 0.87); use it to retarget the pick of moved objects (goal_swap, the
+  remaining spatial_swap tasks), giving a full internal swap controller (pick and place).
+- STRUCTURE OF THE MOTION CODE: what else lives at expert L0-L8 (height, orientation, speed, gripper timing): Jacobians of other
+  chunk features, their rank and consistency; a small set of closed-form knobs covering the whole action.
+- VERIFY the strongest entries on held-out states, and score library versions on the development panel for the learning curve.
+Keep the paper targets and discovery methods below, the reserved suites untouched, and one simulator job at a time.
+
+SESSION 2 FOCUS (earlier, still relevant). Start from the current library (read library/notes/SUMMARY.md, JOURNAL.md, knowledge/,
 steerlib/README.md, INDEX.md first). Session 1 found working text rewrites, layer-1 lexical edits and hybrid hand-backs. This
 session should go beyond them, toward smarter internal interventions found by real search:
 - COMBINATIONS: compose interventions (lexical edit + neuron group + adapter + steering vector + state frame) and measure whether
