@@ -79,3 +79,13 @@ Screen 5-10 dev episodes -> confirm on 20 -> VERIFY file (held-out 20-49). Two s
    `auto.py` (dispatches to carry_handback2 when the reference exists). Works when only the destination moved (spatial_swap
    type); a moved pick object needs approach_handback.py (weaker).
 3. Screen 5-10 dev episodes, confirm on 20, request verification.
+
+## Swapped layouts, session 4 (place memories; knowledge/place_memory.md)
+1. Run `auto.py` (= place_bank5): if the plate stands at a stored spot, the stored place memory is reused, switched on after the
+   VLA's own lift (do NOT attach a foreign layout adapter from the start: the bowl slips, E77).
+2. New destination far from every memory (> ~20 cm): teacher = lever + stall breaker toward the found plate (plate search E76,
+   place_bank5 lever-only path) -> collect its few successes (--save-obs) -> tools/train_adapter.py -> add as the spot's place memory
+   -> iterate 2-3 rounds with the student's own successes (spot B: 3 -> 13 -> 39 successes, swap 9 held-out 9 -> 16 -> 19/30).
+3. Known layout: lever toward its stored success point (place_bank6), not toward the plate centre.
+4. Check the PICK first (tools/tracesum.py: gripper q stays ~0.002 when holding; < 0.0012 = closed on air): swaps 1/3/6 and
+   goal_swap 8 fail there, and no place entry helps.

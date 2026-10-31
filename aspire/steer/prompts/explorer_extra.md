@@ -1,3 +1,16 @@
+SESSION 4 FOCUS (from the operator). Read the SESSION 3 block of library/notes/SUMMARY.md and knowledge/action_expert.md first,
+then the end of JOURNAL.md. Session 3 turned swapped layouts into an internal pipeline (knob controller -> self-distilled adapter
+-> AdapterBank) and found that every internal lever breaks beyond ~15-20 cm of memorised behaviour. This session:
+- BEYOND THE CAPTURE RADIUS: spatial_swap 1/3/6/8 and goal_swap are still ~0. Find why grasp-keeping, lifting and descent break
+  far from memory (internal cause, not just the symptom) and an internal fix: chained adapters (each step re-memorises a nearer
+  point, curriculum over shift size), a state/proprio reframe learned inside the network, or knobs on the executed steps.
+- ONE GENERAL ENTRY instead of one adapter per task: an adapter, edit or bank that handles several swapped layouts from the image
+  (no task id), so it can be reused on unseen tasks; replace the task-id adapter lookup (compose_lan_swap, auto.py) with
+  retrieval. Measure what transfers to a layout it never saw.
+- TRAINING-FREE EDITS: improve the closed-form L11 edit (more states, low rank, iterated fit) towards the trained adapters.
+- UNSOLVED LANGUAGE: goal_lan 3 and 5 with internal entries.
+- VERIFY the strongest entries on held-out states. Same rules: reserved suites untouched, one simulator job at a time.
+
 SESSION 3 FOCUS (from the operator). Read library/notes/SUMMARY.md (both session blocks), the end of JOURNAL.md,
 knowledge/network_map.md, knowledge/discoveries.md, steerlib/README.md and INDEX.md first. Session 2 found a linear,
 task-independent planar motion code at action-expert layer 0 with a closed-form interface (Jacobian pseudo-inverse) and the first

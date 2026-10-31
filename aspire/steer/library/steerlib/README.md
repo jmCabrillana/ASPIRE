@@ -167,3 +167,17 @@ other layouts. Works because every training action is the VLA's own (hybrid prog
 - E03: seed-consistency of action chunks does not detect instructions the policy does not understand.
 - E10: shifting the proprio state does not move the first-chunk reach backwards (saturation); virtual_frame on goal_swap 0/5.
 - E12: pushing along linear-probe directions for the reach target (R2 0.9) moves the reach by <= 2 cm: read-outs, not levers.
+
+## placemem.py: place memories (session 4)
+
+| function | what | evidence |
+|---|---|---|
+| `placemem.plate_scores(F, keys)` | cosine of the policy's SigLIP disc features at each stored plate pixel to its key (T = trained spot, A, B) | E73b: 82/82 frames right on 17 layouts, incl. layouts never used for keys; unknown spots <= 0.59 |
+| `placemem.plate_search(F, keys)` + `goal_xy(px)` | slide the mean plate key over the frame; backproject at z 0.95 = gripper place point | E76: right on trained, spot-A, swap 1, swap 3 frames; misses far spot B and the plate on the stove |
+| `placemem.layout_key(ctx, obs)` + `best_cosine(k, keys)` | VLM-L2 un-pooled agentview key; nearest stored layout | E75: known layout >= 0.76 vs new <= 0.73; E83 scene gate: goal scenes <= 0.61, spatial leave-one-out >= 0.715 |
+| programs `place_bank.py` / `place_bank2.py` / `place_bank5.py` | plate spot -> known-layout adapter or phase-gated place memory (+ lever toward the found plate; + spot-B memory and stall breaker in v5) | HELD-OUT: swap 8 23/30, swap 4 13/30, swap 0 9/30 (v2), trained spatial 8 no harm; xb_pm2 (= v5 B path) swap 7 19/30, swap 9 9/30 |
+| `adapter_pg.py` (phase-gated adapter), `cf_pg.py` (phase-gated composite + lever) | switch an adapter / closed-form edit on after the lift | xs8_pg swap 8 22/30 held-out (ungated 1-2/10 dev); cf: weak (2/10) |
+| stall breaker (in `place_bank5.py`) | executed-motion knobs (E49) when progress < 1.5 cm/chunk beyond 20 cm from the trained spot + executed-motion descent over the goal | E81b mechanism; teacher alone 1/30, its distilled students 19/30 (swap 7) |
+| `cf_reach.py` (program) | COUNTERFACTUAL-SCENE REACH: the trained layout's agentview frame (same instruction, same chunk index; `references/reach_frames.npz`) for the first K reach chunks | E84; swap 1 grasps 0/10 -> 10/10 (K=6), swap 6 longer holds; harmful where the VLA's own grasp is fine (swap 8 7/10 -> 3-5/10) -> replay only with memories learned with it |
+| `place_bank6.py` / `place_bank7.py` / `place_bank8.py` | v6: lever toward a KNOWN layout's stored success point (swap 4 dev 13/20 vs 8/20); v7: contrastive memories learned from use (spot C, E86); v8: consolidated entry (auto.py) = v7 + 5 cm descent radius + pmB3 + cf_reach for memory C | HELD-OUT v8: swap 0 11, 1 5, 2 26, 4 19, 5 15, 7 18, 8 16, 9 19 /30 (129/240); place_bank10 = v8 without the release lever (pending) |
+| `lab/e85_closed_form_imitation.py` | closed-form (Gauss-Newton) edit of one matrix fitted to a teacher's EXECUTED motion | fits to 0.5 cm, sim 1/10 (negative vs adapters) |

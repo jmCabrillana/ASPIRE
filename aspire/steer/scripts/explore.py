@@ -60,7 +60,10 @@ def alive() -> bool:
 
 def verify_requests() -> None:
     for req in sorted(CAND.glob("VERIFY_*")):
-        program = req.read_text().strip()
+        try:
+            program = req.read_text().strip()
+        except FileNotFoundError:                            # the agent withdrew the request meanwhile
+            continue
         try:
             suite, task, _ = req.name[len("VERIFY_"):].split("__", 2)
         except ValueError:
@@ -72,7 +75,8 @@ def verify_requests() -> None:
         r = subprocess.run([str(HERE / ".venv" / "bin" / "python"), "scripts/verify.py", "--program", program,
                             "--suite", suite, "--task", task, "--library-version", version], cwd=HERE, capture_output=True, text=True)
         log((r.stdout.strip().splitlines() or ["(no output)"])[-1] if r.returncode == 0 else f"verify failed: {r.stderr[-300:]}")
-        req.rename(req.with_name("DONE_" + req.name))
+        if req.exists():
+            req.rename(req.with_name("DONE_" + req.name))
 
 
 def main() -> None:

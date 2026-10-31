@@ -32,11 +32,35 @@ reusable code, and reuse them on new tasks, getting close to what one-shot fine-
    The driver verifies on held-out initial states 20-49 against the frozen VLA (one-sided Fisher test) and records the result in
    `library/INDEX.md`. A shorter ASPIRE-style round (`prompts/agent.md`: 3 candidates, repairs from traces, library update) also exists.
 
-## Status (2026-10-31, after three 8 h agent sessions, library v099)
+## Status (2026-11-01, after four 8 h agent sessions, library v147)
 
-Held-out (initial states 20-49, 30 episodes per task, Fisher test; `library/INDEX.md`): 25 perturbed tasks verified, frozen
-119/750 -> library 509/750. Agent's own summary: `library/notes/SUMMARY.md`; how the action expert works:
-`library/knowledge/action_expert.md`; logbook of every run: `reports/activity/latest.html`.
+Held-out: initial states 20-49, 30 episodes per task, Fisher test; see `library/INDEX.md`. The agent's own summary is in
+`library/notes/SUMMARY.md` (session-4 block first), how the action expert works is in `library/knowledge/action_expert.md`,
+and the logbook of every run is `reports/activity/latest.html`.
+
+Session 4: **one general program for swapped layouts, no task id** (`place_bank8.py`). It reads the plate's location
+from the policy's own vision features, then picks a known layout's adapter, or a phase-gated "place memory" adapter plus a
+knob controller toward the found plate.
+- Held-out, frozen 1/240 -> **129/240** over `spatial_swap` 0, 1, 2, 4, 5, 7, 8, 9 (11, 5, 26, 19, 15, 18, 16, 19 of 30). The
+  best separate per-task programs together also reach 129/240.
+- First successes on `spatial_swap` 1 (5/30), where bowl and plate exchange places. The reach is fixed by showing the trained
+  layout's frames for the first 6 chunks.
+- A layout adapter reused on a layout it never saw: the swap-2 adapter on `spatial_swap` 8 gives 22/30 when switched on after
+  the lift, and 4/30 when on from the start.
+- Far plate spot (`spatial_swap` 7 and 9, beyond the ~20 cm reach of every lever): a weak internal teacher (1/30) seeds
+  self-distillation over 13 -> 39 own successes, reaching 19/30 on both.
+- Composition with no task id: language rewrite + the general bank on paraphrase x swap pairings never seen: `spatial_swap` 8
+  12/30, 7 13/30.
+- Mechanisms: a foreign adapter drops the bowl because it carries its layout's carry height. Levers stall far from memory
+  because each plan's executed first 10 steps pull back toward the memorised spot while the endpoint moves. Once holding, the
+  place memory barely depends on the instruction.
+- **Correction (verification confound, fixed):** until now `scripts/verify.py` ran the frozen arm with 50-step replanning while
+  most programs replan every 10. On the swapped layouts this changes nothing, since frozen is 0-1/30 either way. On trained
+  layouts the frozen policy with 10-step replanning scores 29, 18, 25, 25 of 30 on `libero_spatial` 2, 4, 7, 8. So the
+  retrieval banks do no harm there and give no gain (27, 19, 26, 25), and the promotion of `place_bank` on `libero_spatial` 8
+  (25 vs 16) was the replanning, not the program. The frozen arm now replans as often as the program.
+- Caveats: the plate search uses the fixed agentview camera model to turn a pixel into a place point (the calibration ruling
+  is still pending). Later versions (`place_bank9`, `place_bank10`) did not beat v8.
 
 Sessions 2-3 (swapped layouts, mostly internal; frozen 0/30 on every swap task):
 - **Internal destination controller** (closed-form Jacobian interface at expert layer 0, gated on holding, feedback dose):
@@ -46,7 +70,7 @@ Sessions 2-3 (swapped layouts, mostly internal; frozen 0/30 on every swap task):
   16/30 and 19/30 from **one** success each, 17/30 with one expert layer (L11, 18.6k params); spatial_swap 5 13 -> 18/30 after
   pooling the students' own successes (round 3; round 4 15/30); spatial_swap 4 10/30 (with a descend assist; no gain from rounds).
 - **Retrieval-gated reuse:** an AdapterBank keyed on first-frame VLM activations picks the adapter: swap 2 22/30, and the trained
-  layout keeps working (27/30 vs frozen 23/30; the ungated adapter breaks it, 0/10 dev).
+  layout keeps working (27/30 vs frozen 29/30 at the same 10-step replanning; the ungated adapter breaks it, 0/10 dev).
 - **Composition on an unseen pairing:** language rewrite rule + layout adapter on (paraphrase x swapped layout): spatial_swap 5
   10/30, each alone 0/10 dev.
 - **Training-free closed-form weight edit** of expert L11 (from 49 controller observations) + descend assist: swap 2 7/30,

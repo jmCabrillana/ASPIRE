@@ -52,3 +52,38 @@ Held-out initial states 20-49; frozen VLA vs program; one-sided Fisher exact tes
 | dest_swap_kb_late | libero_spatial_swap 2 | 0/30 | 15/30 | 0.000 | PROMOTED | v091 |
 | closedform_swap2_descend | libero_spatial_swap 2 | 0/30 | 7/30 | 0.005 | PROMOTED | v096 |
 | closedform_swap5_descend | libero_spatial_swap 5 | 0/30 | 10/30 | 0.000 | PROMOTED | v098 |
+| xs8_pg | libero_spatial_swap 8 | 1/30 | 22/30 | 0.000 | PROMOTED | v101 |
+| place_bank | libero_spatial 8 | 16/30 | 25/30 | 0.013 | PROMOTED | v103 |
+| place_bank | libero_spatial_swap 4 | 0/30 | 13/30 | 0.000 | PROMOTED | v104 |
+| place_bank | libero_spatial_swap 8 | 1/30 | 23/30 | 0.000 | PROMOTED | v105 |
+| place_bank2 | libero_spatial_swap 0 | 0/30 | 9/30 | 0.001 | PROMOTED | v106 |
+| xb_early | libero_spatial_swap 7 | 0/30 | 1/30 | 0.500 | not promoted | v111 |
+| xb_pm2 | libero_spatial_swap 7 | 0/30 | 19/30 | 0.000 | PROMOTED | v113 |
+| xb_pm2 | libero_spatial_swap 9 | 0/30 | 9/30 | 0.001 | PROMOTED | v114 |
+| compose_lan_bank | libero_spatial_swap 8 | 1/30 | 12/30 | 0.001 | PROMOTED | v116 |
+| place_bank5 | libero_spatial_swap 9 | 0/30 | 16/30 | 0.000 | PROMOTED | v117 |
+| pb5_r3 | libero_spatial_swap 0 | 0/30 | 7/30 | 0.005 | PROMOTED | v119 |
+| pb5_r3 | libero_spatial_swap 9 | 0/30 | 19/30 | 0.000 | PROMOTED | v120 |
+| place_bank5 | libero_spatial 4 | 12/30 | 19/30 | 0.060 | not promoted | v122 |
+| place_bank5 | libero_spatial 7 | 25/30 | 26/30 | 0.500 | not promoted | v123 |
+| place_bank | libero_spatial_swap 0 | 0/30 | 0/30 | 1.000 | not promoted | v124 |
+| place_bank5 | libero_spatial_swap 0 | 0/30 | 8/30 | 0.002 | PROMOTED | v125 |
+| place_bank5 | libero_spatial_swap 2 | 0/30 | 22/30 | 0.000 | PROMOTED | v126 |
+| place_bank5 | libero_spatial_swap 4 | 0/30 | 11/30 | 0.000 | PROMOTED | v127 |
+| place_bank5 | libero_spatial_swap 5 | 0/30 | 16/30 | 0.000 | PROMOTED | v128 |
+| place_bank5 | libero_spatial_swap 7 | 0/30 | 18/30 | 0.000 | PROMOTED | v129 |
+| place_bank5 | libero_spatial_swap 8 | 1/30 | 13/30 | 0.000 | PROMOTED | v130 |
+| xs8_s2ad_desc | libero_spatial_swap 8 | 1/30 | 4/30 | 0.177 | not promoted | v131 |
+| place_bank8 | libero_spatial_swap 0 | 0/30 | 11/30 | 0.000 | PROMOTED | v132 |
+| place_bank9 | libero_spatial_swap 0 | 0/30 | 4/30 | 0.056 | not promoted | v133 |
+| place_bank8 | libero_spatial_swap 1 | 0/30 | 5/30 | 0.026 | PROMOTED | v134 |
+| place_bank8 | libero_spatial_swap 2 | 0/30 | 26/30 | 0.000 | PROMOTED | v135 |
+| place_bank8 | libero_spatial_swap 4 | 0/30 | 19/30 | 0.000 | PROMOTED | v136 |
+| place_bank8 | libero_spatial_swap 5 | 0/30 | 15/30 | 0.000 | PROMOTED | v137 |
+| compose_lan_bank8 | libero_spatial_swap 7 | 0/30 | 13/30 | 0.000 | PROMOTED | v138 |
+| place_bank8 | libero_spatial_swap 7 | 0/30 | 18/30 | 0.000 | PROMOTED | v139 |
+| place_bank8 | libero_spatial_swap 8 | 1/30 | 16/30 | 0.000 | PROMOTED | v140 |
+| place_bank9 | libero_spatial_swap 8 | 1/30 | 9/30 | 0.006 | PROMOTED | v141 |
+| place_bank8 | libero_spatial_swap 9 | 0/30 | 19/30 | 0.000 | PROMOTED | v142 |
+| place_bank10 | libero_spatial_swap 0 | 0/30 | 10/30 | 0.000 | PROMOTED | v144 |
+| place_bank10 | libero_spatial_swap 8 | 1/30 | 10/30 | 0.003 | PROMOTED | v145 |

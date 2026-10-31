@@ -7,7 +7,7 @@
 | `knowledge/swap.md` | swapped layouts: memorised targets, what is and is not a lever, image-only perception |
 | `knowledge/agentview_P.npy`, `agentview_H.npy` | failed self-calibrations (kept for the record; scene.py uses the camera model) |
 | `references/` | trained-layout references for swap programs (tools/make_reference.py) |
-| `programs/candidates/auto.py` | ENTRY POINT for a new task: canon_v16 for *_lan, carry_handback4 for *_swap (see knowledge/recipes.md) |
+| `programs/candidates/auto.py` | ENTRY POINT for a new task (v2, session 4): canon_v16 for *_lan; *_swap -> retrieval-based place bank (`place_bank8.py`), fallback carry_handback4 (no task-id adapter registry; v1 = `auto_v1_registry.py`) |
 | `programs/candidates/` | programs: `canon_rewrite.py` (v2), `canon_v5/6/7.py`, `virtual_frame.py` (failed), `carry_to_target.py`; `programs/probes/` feasibility probes (not candidates) |
 | `notes/SUMMARY.md` | state of the research: verified results, mechanisms, rules (read first) |
 | `notes/JOURNAL.md` | lab notebook (chronological) |
@@ -32,3 +32,11 @@
 | `knowledge/action_expert.md` | session 3 synthesis: the action expert's linear control interface, when in the flow the plan is set, the descent gate, what self-distilled adapters learn |
 | `notes/libero_*__*.md`, `notes/libero_goal_swap.md` | per-target notes (session 3): results per program, mechanism, what failed |
 | `notes/curve.md` + `tools/curve.py` | held-out learning curve from INDEX.md |
+| `knowledge/place_memory.md` | session 4 synthesis: layout adapters as reusable PLACE MEMORIES (phase-gated), task-free retrieval by plate location, plate search + lever, why foreign adapters drop the bowl, lever saturation |
+| `programs/candidates/place_bank.py`, `place_bank2.py` (+ `place_bank3/4.py` variants) | session 4 GENERAL swap entry: plate-location memory -> known-layout adapter or phase-gated place-memory adapter (+ lever toward the found plate in v2); verified swap 8 23/30, swap 4 13/30, swap 0 9/30, trained spatial 8 no harm |
+| `programs/candidates/adapter_pg.py`, `xs8_pg.py` | phase-gated adapter (switched on after the lift); xs8_pg = the swap-2 adapter on swap 8 (22/30 held-out) |
+| `adapters/place_keys.npy`, `adapters/bank_keys_v2.pt`, `adapters/pb_swap{0,8}`, `adapters/chainB1` | plate-location keys (E73b), layout keys incl. self-learned layouts (E78), adapters from the bank's own successes, chained-curriculum adapter (spot B) |
+| `tools/tracesum.py`, `tools/train_chain.py` | per-episode grasp/lift/drop summary of traced runs; distillation of unsuccessful lever-steered carries (curriculum) |
+| `programs/candidates/place_bank5..8.py`, `cf_reach.py`, `pick_place*.py`, `xb_*.py`, `gs_lever.py` | session 4: spot-B memory + stall breaker (v5), known-layout lever (v6), contrastive learned memories (v7), consolidated entry (v8); counterfactual-scene reach (pick fix); spot-B teachers/students; goal_swap teacher (negative) |
+| `adapters/pmB1-3`, `pmA1`, `pmC1-2`, `place_keys_v2.npy`, `scene_keys.pt`, `references/reach_frames.npz` | session-4 place memories learned from the bank's own use, contrastive spot-C key, scene-gate keys (E83), trained-layout reach frames (E84) |
+| `steerlib/placemem.py` | plate scores / plate search / layout key / nearest key (session 4) |

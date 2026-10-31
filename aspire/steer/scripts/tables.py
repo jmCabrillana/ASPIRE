@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -65,7 +66,8 @@ def sweeps() -> str:
 KIND = {"canon": "text rewrite", "lexedit": "in-network edit (live)", "lexfacts": "in-network edit (stored fact)",
         "carry_handback": "hybrid hand-back", "approach_handback": "hybrid hand-back",
         "dest_swap": "internal controller", "kbdistil": "self-distilled adapter", "swap_bank": "adapter bank",
-        "compose": "composition", "closedform": "closed-form weight edit"}
+        "compose": "composition", "closedform": "closed-form weight edit", "place_bank": "general bank (no task id)",
+        "pb5": "general bank (no task id)", "xs8": "adapter reused on a new layout", "xb_pm": "self-distilled adapter"}
 
 
 def verified() -> str:
@@ -79,6 +81,8 @@ def verified() -> str:
         if len(cells) < 6 or not cells[2][:1].isdigit():
             continue
         program, task, frozen, prog, pval, verdict = cells[:6]
+        if not re.search(r"_(lan|swap)\b", task.split()[0]):   # trained-layout rows are no-harm checks, not perturbed tasks
+            continue
         k = int(prog.split("/")[0])
         better = task not in best or k > best[task][2] or (k == best[task][2] and program.startswith("lex"))   # ties: in-network
         if better:
