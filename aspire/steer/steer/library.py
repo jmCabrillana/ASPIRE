@@ -12,6 +12,8 @@ A program file may define any of (all optional):
 
 from __future__ import annotations
 
+import os
+
 import importlib.util
 from pathlib import Path
 from types import SimpleNamespace
@@ -56,6 +58,8 @@ class Context:
         # Programs see only what a deployed robot would know: the suite, the task id and the instruction it was given
         # (not the benchmark's task name, which is the training wording of perturbed-language tasks).
         self.task = SimpleNamespace(suite=task.suite, task_id=task.task_id, instruction=task.instruction)
+        if os.environ.get("STEER_BLIND") == "1":       # meta-learning runs: the program gets the instruction only
+            self.task = SimpleNamespace(suite="unknown", task_id=-1, instruction=task.instruction)
         self.memory, self._dirs = {}, {}
         self.policy, self.steering, self.introspect = policy, steering, introspect
         self.vla = policy.policy if policy is not None else None

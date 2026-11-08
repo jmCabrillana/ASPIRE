@@ -70,13 +70,18 @@ def main() -> None:
     p.add_argument("--save-obs", action="store_true", help="save every chunk's observation and every action (episode_<n>.npz)")
     p.add_argument("--heldout", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--n-action-steps", type=int, help="replan every n steps instead of 50")
+    p.add_argument("--out", type=Path, help="output folder (default outputs/programs/<program>/<suite>__<task>)")
+    p.add_argument("--blind", action="store_true", help="hide the suite and task id from the program (instruction only)")
     a = p.parse_args()
+    if a.blind:
+        import os
+        os.environ["STEER_BLIND"] = "1"
     eps = parse_episodes(a.episodes)
     if max(eps) > DEV_MAX and not a.heldout:
         raise SystemExit(f"episodes above {DEV_MAX} are held out; use 0-{DEV_MAX}")
     module = None if a.program == "none" else load_program(a.program)
     name = "none" if module is None else Path(a.program).stem
-    out = HERE / "outputs" / "programs" / name / f"{a.suite}__{a.task}"
+    out = a.out or HERE / "outputs" / "programs" / name / f"{a.suite}__{a.task}"
     out.mkdir(parents=True, exist_ok=True)
     n_steps = a.n_action_steps or getattr(module, "N_ACTION_STEPS", None)
     policy = Policy(n_action_steps=n_steps)

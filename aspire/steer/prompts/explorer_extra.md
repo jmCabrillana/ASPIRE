@@ -1,3 +1,32 @@
+SESSION 5 FOCUS (from the operator): META-LEARNING ON NEW TASKS. This replaces the earlier targets (paraphrases and swaps are
+done; their entries stay in the library as tools). The question now: can the library make the frozen VLA LEARN NEW TASKS, and
+learn them faster as the library grows, i.e. a meta-learning framework built from steering, edits and adapters that truly
+augments the base VLA?
+- NEW TASKS: LIBERO-PRO *_task suites (libero_goal_task, libero_spatial_task, libero_object_task, libero_10_task: new goals in the
+  trained scenes, e.g. "Turn off the stove", "Push the cream cheese to the front of the stove", "Put the wine bottle on the plate";
+  the instruction is the task's real one) and LIBERO-90 (90 tasks, many in scenes the VLA was not fine-tuned on). Frozen
+  baselines (10 episodes each): outputs/baseline/<suite>__<task>.json. Split: outputs/meta/split.json (meta_train / meta_test).
+META-TEST (held out: never record, run, look at or adapt on these; evaluated only by the operator at the end):
+- libero_90 scenes: KITCHEN_SCENE2, KITCHEN_SCENE5, KITCHEN_SCENE8, LIVING_ROOM_SCENE2, LIVING_ROOM_SCENE5, STUDY_SCENE2 (every libero_90 task in these scenes)
+- libero_goal_task 2, libero_goal_task 3, libero_goal_task 5, libero_goal_task 6, libero_goal_task 7, libero_goal_task 8, libero_spatial_task 1, libero_spatial_task 3, libero_spatial_task 5, libero_spatial_task 6, libero_spatial_task 7, libero_spatial_task 8, libero_spatial_task 9, libero_object_task 0, libero_object_task 3, libero_object_task 7, libero_10_task 0, libero_10_task 3, libero_10_task 4, libero_10_task 7, libero_10_task 9
+- THE DELIVERABLE is library/adapt.py: adapt(env) -> program, the procedure that adapts the frozen VLA to a new task with 20
+  simulator episodes (read its docstring and scripts/adapt.py). It sees only the instruction and the outcomes of the episodes it
+  runs (programs run blind: no suite, task id or task name). Measure it on meta-train tasks with
+    .venv/bin/python scripts/adapt.py --entry library/adapt.py --tag <name> --tasks libero_90:3 libero_goal_task:0 ...
+  (held-out initial states 20-29 of meta-train tasks are fine for this outer loop) and compare with the built-in baselines
+  --entry frozen and --entry selfimit (frozen rollouts -> LoRA on its own successes, no steering); results in
+  outputs/adapt/RESULTS.md. The operator will run the final evaluation on meta-test (20-49) with a frozen copy of the library.
+- WHAT WOULD BE A DISCOVERY: ways to get FIRST successes on skills the VLA lacks (most new tasks will start at 0): composing
+  trained sub-skills (sequencing instructions the VLA knows, e.g. "open the drawer" then "put the bowl in the drawer"),
+  retargeting known motions with the knobs, transferring adapters between related tasks, steering vectors or edits that
+  generalise across tasks (object identity, verb, destination), activation-keyed retrieval of what worked before; then making the
+  procedure itself improve with experience: store per-task results (keys, adapters, edits, what worked) so later tasks start
+  higher (zero-shot rises with library size) and adapt in fewer episodes. Look for mechanisms, not only scores: why a
+  composition works, what an adapter trained on task A changes on task B, which internal signals predict that a skill will
+  transfer.
+- Report sample efficiency (episodes, successes, minutes) for everything. Keep one simulator job at a time. The paraphrase/swap
+  rules still hold (no simulator internals in programs, frozen weights checked, no git, never push).
+
 SESSION 4 FOCUS (from the operator). Read the SESSION 3 block of library/notes/SUMMARY.md and knowledge/action_expert.md first,
 then the end of JOURNAL.md. Session 3 turned swapped layouts into an internal pipeline (knob controller -> self-distilled adapter
 -> AdapterBank) and found that every internal lever breaks beyond ~15-20 cm of memorised behaviour. This session:

@@ -66,8 +66,9 @@ def load_task(suite: str, task_id: int) -> Task:
         init = ts.get_task_init_states(task_id)
     except (FileNotFoundError, OSError):
         init = None
-    # The policy was trained on the benchmark's task language; only the *_lan suites perturb it (in the BDDL file).
-    instruction = bddl_language(bddl, t.language) if suite.endswith("_lan") else t.language
+    # The policy was trained on the benchmark's task language. LIBERO-PRO writes its perturbed instruction in the BDDL file:
+    # *_lan (paraphrase) and *_task (a new goal: the registry keeps the trained wording, the BDDL states the new task).
+    instruction = bddl_language(bddl, t.language) if suite.endswith(("_lan", "_task")) else t.language
     return Task(suite, task_id, t.name, instruction, bddl, init)
 
 

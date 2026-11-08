@@ -24,8 +24,12 @@ from steer.rollout import Policy, load_task, make_env, run_episode  # noqa: E402
 
 
 def episodes(spec: str) -> list[int]:
-    a, _, b = spec.partition("-")
-    return list(range(int(a), int(b) + 1)) if b else [int(a)]
+    """'0-19', '5' or a comma list of either ('0-4,7,9')."""
+    out = []
+    for part in spec.split(","):
+        a, _, b = part.partition("-")
+        out += list(range(int(a), int(b) + 1)) if b else [int(a)]
+    return out
 
 
 def main() -> None:
