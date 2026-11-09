@@ -1,3 +1,35 @@
+SESSION 6 FOCUS (from the operator): WEIGHT PROGRAMMING OF THE VLA. Read the SESSION 5 block of library/notes/SUMMARY.md,
+knowledge/meta_learning.md and knowledge/action_expert.md first. Session 5 reached 17 -> 82/130 on new tasks, mostly by
+choosing a trained INSTRUCTION whose execution contains the new goal (text-level retrieval). That is not what we want to show.
+This session the adaptation must end INSIDE THE NETWORK:
+- THE INTERNAL-ONLY RULE (enforced by the harness: scripts/adapt.py --internal, run_program.py --internal). The program that
+  adapt(env) returns may change weights and activations only: steering vectors, neuron/head edits, closed-form weight edits,
+  adapters, hypernetwork outputs, activation-dependent switching. The instruction reaches the VLA unchanged (setting
+  ctx.instruction raises), the program only gets a copy of the observation, on_step may not replace actions, and ctx.patch only
+  accepts modules inside the network (not the policy or its input path). Do not substitute whole activations computed from
+  other recorded inputs (e.g. vision features of stored frames) either: that is an input edit by another route. During
+  ADAPTATION anything may generate data (instruction retrieval, counterfactual frames, the knobs, demonstrations): text-level
+  tricks become teachers whose behaviour must then be compiled into the weights.
+- A SPECIFICATION CHANNEL: every LIBERO-90 task now has replayed human demonstrations (env.demos; outputs/demos/libero_90__<t>/
+  demo_<k>.npz, same format as --save-obs episodes; *_task suites have none). Run scripts/adapt.py with --demos 1 (one-shot) and
+  --demos 3. The built-in baseline --entry demolora (LoRA on the demos, fixed recipe) is the standard one-shot fine-tuning to
+  beat; also --entry selfimit and --entry frozen. A single-demo LoRA already solves some tasks (libero_90 0: 0/3 -> 3/3), so
+  the claim to earn is: the library compiles a demonstration (or a retrieved teacher) into the weights BETTER than plain
+  fine-tuning - more reliably, from less (fewer demo steps, no episodes), with smaller or more targeted changes (a few layers,
+  a rank-one edit, a steering vector), or ZERO-SHOT from the instruction alone.
+- META-LEARNING IN WEIGHT SPACE, the main target: the meta-train tasks give pairs (instruction / first frames / demo -> the
+  weight change that executes the task). Learn a map from what is known at test time to a weight change: e.g. a hypernetwork
+  or a linear map from the VLA's own instruction (and scene) representation to adapter or steering deltas, a basis of task
+  adapters (PCA / shared low-rank factors) whose coefficients are predicted or fitted from one demo in closed form, closed-form
+  edits that write a new (instruction -> behaviour) association into one layer (ROME-style, keys from the instruction tokens,
+  values from the demo's activations), steering vectors per skill/object/destination composed additively (E45: knobs and
+  adapters add). Show it on meta-train with held-out initial states, then it will be judged on meta-test (new scenes and new
+  goals) by the operator: zero-shot (no demo, no episodes), one demo, and with episodes.
+- Earn MECHANISMS: which layers a task lives in, what a task delta looks like (rank, layers, shared directions across tasks),
+  why a compiled edit transfers or not. Keep the paper-style evidence (held-out, baselines at equal data).
+- Meta-test demos and tasks remain untouchable (outputs/demos_test/ is the operator's). Budgets: --minutes 15 per adaptation
+  is enforced (the child process is killed). One simulator job at a time.
+
 SESSION 5 FOCUS (from the operator): META-LEARNING ON NEW TASKS. This replaces the earlier targets (paraphrases and swaps are
 done; their entries stay in the library as tools). The question now: can the library make the frozen VLA LEARN NEW TASKS, and
 learn them faster as the library grows, i.e. a meta-learning framework built from steering, edits and adapters that truly

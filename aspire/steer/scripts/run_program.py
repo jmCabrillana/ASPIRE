@@ -72,10 +72,14 @@ def main() -> None:
     p.add_argument("--n-action-steps", type=int, help="replan every n steps instead of 50")
     p.add_argument("--out", type=Path, help="output folder (default outputs/programs/<program>/<suite>__<task>)")
     p.add_argument("--blind", action="store_true", help="hide the suite and task id from the program (instruction only)")
+    p.add_argument("--internal", action="store_true",
+                   help="internal-only: the program may change weights/activations, not the instruction, inputs or actions")
     a = p.parse_args()
+    import os
     if a.blind:
-        import os
         os.environ["STEER_BLIND"] = "1"
+    if a.internal:
+        os.environ["STEER_INTERNAL"] = "1"
     eps = parse_episodes(a.episodes)
     if max(eps) > DEV_MAX and not a.heldout:
         raise SystemExit(f"episodes above {DEV_MAX} are held out; use 0-{DEV_MAX}")

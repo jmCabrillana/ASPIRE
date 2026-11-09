@@ -63,10 +63,21 @@ class Context:
         self.memory, self._dirs = {}, {}
         self.policy, self.steering, self.introspect = policy, steering, introspect
         self.vla = policy.policy if policy is not None else None
-        self.instruction = task.instruction
+        self._given = task.instruction
+        self._instruction = task.instruction
         self.logs: list[dict] = []
         self._handles, self._patches, self._weights = [], [], []
         self.t = 0
+
+    @property
+    def instruction(self) -> str:
+        return self._instruction
+
+    @instruction.setter
+    def instruction(self, value: str) -> None:
+        if internal_only() and value != self._given:
+            raise PermissionError("internal-only mode: the instruction reaches the VLA unchanged (act on weights/activations)")
+        self._instruction = value
 
     @property
     def vlm_layers(self):
@@ -83,6 +94,9 @@ class Context:
         return h
 
     def patch(self, obj, name: str, value) -> None:
+        top = (self.vla, getattr(self.vla, "model", None)) if self.vla is not None else ()
+        if internal_only() and (not isinstance(obj, torch.nn.Module) or any(obj is x for x in top)):
+            raise PermissionError("internal-only mode: patch modules inside the network only (not the policy's input path)")
         self._patches.append((obj, name, obj.__dict__.get(name, _MISSING)))
         setattr(obj, name, value)
 
@@ -123,6 +137,12 @@ class Context:
 
 
 _MISSING = object()
+
+
+def internal_only() -> bool:
+    """Internal-only evaluation (meta-learning, session 6): the evaluated program may change weights and activations only;
+    the instruction, the camera images, the state and the executed actions are the real ones."""
+    return os.environ.get("STEER_INTERNAL") == "1"
 
 
 def _jsonable(v):

@@ -108,6 +108,10 @@ class Policy:
         return self.post(action).squeeze(0).float().cpu().numpy()
 
 
+def _internal() -> bool:
+    return os.environ.get("STEER_INTERNAL") == "1"
+
+
 def make_env(task: Task) -> OffScreenRenderEnv:
     env = OffScreenRenderEnv(bddl_file_name=task.bddl, camera_heights=SIZE, camera_widths=SIZE, control_freq=20)
     env.reset()
@@ -146,7 +150,9 @@ def run_episode(env: OffScreenRenderEnv, policy: Policy, task: Task, episode: in
         due = policy.chunk_due()
         terms = []
         if due and program is not None:
-            terms = program(steps, obs, internals) or []
+            # internal-only mode: the program reads a copy, so editing the observation cannot reach the VLA
+            seen = {k: (v.copy() if hasattr(v, "copy") else v) for k, v in obs.items()} if _internal() else obs
+            terms = program(steps, seen, internals) or []
             steering.set(terms)
         if due and introspect is not None:
             introspect.begin_chunk(steps)
@@ -154,7 +160,10 @@ def run_episode(env: OffScreenRenderEnv, policy: Policy, task: Task, episode: in
             saved["t"].append(steps)
             for k in ("agentview_image", "robot0_eye_in_hand_image", "robot0_eef_pos", "robot0_eef_quat", "robot0_gripper_qpos"):
                 saved[k].append(np.array(obs[k]))
-        action = policy.act(obs, task.instruction if ctx is None else ctx.instruction)
+        instruction = task.instruction if ctx is None else ctx.instruction
+        if _internal() and instruction != task.instruction:
+            raise PermissionError("internal-only mode: the instruction must reach the VLA unchanged")
+        action = policy.act(obs, instruction)
         if due and introspect is not None:
             internals = introspect.end_chunk()
         if due and trace:
@@ -165,6 +174,8 @@ def run_episode(env: OffScreenRenderEnv, policy: Policy, task: Task, episode: in
                               "action": [round(float(x), 3) for x in action]})
         if on_step is not None:
             replaced = on_step(steps, obs, action)
+            if replaced is not None and _internal():
+                raise PermissionError("internal-only mode: on_step may observe but not replace the VLA's actions")
             action = action if replaced is None else replaced
         if save_obs:
             saved["actions"].append(np.array(action, dtype=np.float32))
