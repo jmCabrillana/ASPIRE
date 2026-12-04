@@ -89,3 +89,13 @@ Screen 5-10 dev episodes -> confirm on 20 -> VERIFY file (held-out 20-49). Two s
 3. Known layout: lever toward its stored success point (place_bank6), not toward the plate centre.
 4. Check the PICK first (tools/tracesum.py: gripper q stays ~0.002 when holding; < 0.0012 = closed on air): swaps 1/3/6 and
    goal_swap 8 fail there, and no place entry helps.
+
+## A NEW task (session 5: *_task suites, LIBERO-90) -> library/adapt.py
+1. Replan every 10 steps (N_ACTION_STEPS = 10): better than 50 on new tasks and required by retrieved composites.
+2. Scene key of the first frame (skills.scene_key) -> trained skills of the same scene (sim >= 0.93).
+3. Try first the trained composite that CONTAINS the new goal (goal-word coverage; E91), then 2-skill sequences, then stored
+   experience, then the instruction itself and its dialect-pruned form. 2 episodes each, then 3 for the best two; rank with a
+   prior from the retrieval score (small dev samples overfit: s5_v2 72).
+4. With >= 5 successes, distil them RELABELLED with the new instruction (tools/distil.py) and store the adapter: a learned skill.
+5. Not worth the budget (E95): phase-switched composition across skills, frame shifts, cross-scene wordings.
+Details and evidence: knowledge/meta_learning.md.

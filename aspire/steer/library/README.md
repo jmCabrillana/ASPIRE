@@ -40,3 +40,8 @@
 | `programs/candidates/place_bank5..8.py`, `cf_reach.py`, `pick_place*.py`, `xb_*.py`, `gs_lever.py` | session 4: spot-B memory + stall breaker (v5), known-layout lever (v6), contrastive learned memories (v7), consolidated entry (v8); counterfactual-scene reach (pick fix); spot-B teachers/students; goal_swap teacher (negative) |
 | `adapters/pmB1-3`, `pmA1`, `pmC1-2`, `place_keys_v2.npy`, `scene_keys.pt`, `references/reach_frames.npz` | session-4 place memories learned from the bank's own use, contrastive spot-C key, scene-gate keys (E83), trained-layout reach frames (E84) |
 | `steerlib/placemem.py` | plate scores / plate search / layout key / nearest key (session 4) |
+| `adapt.py` (+ `adapt_v1.py`, `adapt_v2.py`) | SESSION 5 DELIVERABLE: adapt(env) -> program for a NEW task with 20 episodes (retrieve trained skills by scene key + goal containment, bandit, distil a learned skill, store experience) |
+| `knowledge/meta_learning.md` | session 5 synthesis: scene habits, goal containment, relabelled distillation, what does not transfer |
+| `steerlib/skills.py`, `steerlib/seqprog.py`, `tools/distil.py`, `tools/first_frames.py` | trained-skill index + candidates, skill-plan programs (sequences, lift switch, mux screening), relabelled LoRA distillation, first-frame renderer |
+| `skills/trained_first_frames.npz`, `skills/experience.jsonl`, `adapters/learned/` | scene keys of the 40 trained tasks; experience store of adapted tasks; learned-skill adapters |
+| `programs/probes/plan.py`, `instr.py` | probes: run a JSON skill plan / an instruction sequence from the environment |
