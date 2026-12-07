@@ -22,8 +22,10 @@ A vision-language-action model (VLA) does not do new tasks well.
 To teach a new task, people fine-tune the VLA on many demonstrations.
 Fine-tuning changes all the weights. Nobody can explain the change.
 The change can also damage tasks that the VLA did before.
-Code-as-policies does not fine-tune, but there the code moves the robot and the VLA learns nothing.
-In our study on LIBERO-90, such a code library did not transfer to new tasks ($+0.026$ success, not significant).
+Code-as-policies is easy to read, but the code must also do the motor control.
+The code calls perception modules and scripted motions, and these can fail when the scene is different from the script.
+The VLA already has learned skills to grasp, to make contact, and to recover from errors.
+A program that changes the VLA from the inside keeps these closed-loop skills and only redirects them.
 
 \section{Proposal}
 A coding agent writes a new task into the VLA as a small weight change.
