@@ -1,132 +1,94 @@
 \documentclass[10pt]{article}
-\usepackage[a4paper,margin=2.0cm]{geometry}
+\usepackage[a4paper,margin=1.9cm]{geometry}
 \usepackage{fontspec}
 \usepackage{booktabs,tabularx,array}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
-\setlist{itemsep=1pt,topsep=2pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
 
-\title{\textbf{Paper plan}\\[2pt]
+\title{\vspace{-1.2cm}\textbf{Paper plan}\\[2pt]
 \large Code-as-Steering: a coding agent that programs a frozen vision-language-action model from the inside}
-\author{ASPIRE / steer \quad plan of 2026-12-07}
+\author{ASPIRE / steer \quad 2026-12-07}
 \date{}
 
 \begin{document}
 \maketitle
-\vspace{-1.5em}
+\vspace{-2.2em}
 
-\section{Key ideas}
-\begin{itemize}
-\item \textbf{Problem.} Vision-language-action models (VLAs) fail under small perturbations: paraphrased instructions, moved
-objects, new goals in known scenes. The usual fix is fine-tuning on new demonstrations.
-\item \textbf{Idea.} Keep the VLA frozen and let a coding agent \emph{program it from the inside}. The agent dissects the
-network, runs causal experiments in simulation, and writes programs that act at inference time: steering vectors,
-closed-form weight edits, small adapters, and state-dependent gates that switch them on and off. Verified programs, the
-mechanisms behind them and the procedures that produced them accumulate in a library reused on new tasks.
-\item \textbf{Claim we want to make.} (i) The agent \emph{discovers} interventions and mechanisms that are not in the seed
-library; (ii) state-dependent control matters (when, where and how strongly to intervene); (iii) library entries compose on
-unseen task combinations; (iv) the library acts as a meta-learner: it adapts the frozen VLA to new tasks with less data than
-fine-tuning, and ideally better as it grows.
-\item \textbf{Setting.} SmolVLA (450M, \texttt{lerobot/smolvla\_libero}), LIBERO and LIBERO-PRO perturbations, Claude Opus as
-the research agent (8\,h unattended sessions, one GPU). All claims are held-out: initial states 20--49, never used in
-development, one-sided Fisher test against the frozen policy with the same replanning interval.
-\end{itemize}
+\section{Key idea}
+VLAs fail under small perturbations (paraphrases, moved objects, new goals); the usual fix is fine-tuning. We keep the VLA
+frozen and let a coding agent \emph{program it from the inside}: it dissects the network, runs causal experiments in
+simulation and writes inference-time programs (steering vectors, closed-form weight edits, small adapters, state-dependent
+gates). Verified programs and mechanisms accumulate in a library reused on new tasks.
 
-\section{Current progress (5 research sessions, library v175)}
+\noindent\textbf{Claims.} (i) The agent \emph{discovers} interventions not in the seed library; (ii) state-dependent control
+matters; (iii) entries compose on unseen combinations; (iv) the library adapts the frozen VLA to new tasks with less data
+than fine-tuning.
+\textbf{Setting.} SmolVLA (450M) on LIBERO / LIBERO-PRO; Claude Opus agent, 8\,h unattended sessions, one GPU. All numbers are
+held-out (initial states 20--49), one-sided Fisher test against the frozen policy with the same replanning.
 
-\begin{center}\small
+\section{Results so far (5 sessions)}
+{\small
 \begin{tabularx}{\textwidth}{@{}l Y r@{}}
 \toprule
-perturbation & main held-out results (frozen $\to$ program, of 30 per task) & tasks \\
+perturbation & held-out result (frozen $\to$ program, of 30) & tasks \\
 \midrule
-paraphrased instructions & text rewrite into the training vocabulary: \texttt{spatial\_lan} 1--9 mostly $0\to19$--$27$;
-\textbf{in-network} rank-one edit of VLM layer 1, text unchanged: \texttt{goal\_lan} 7 $1\to29$, 8 $0\to25$ & 15 \\
-swapped object positions & \textbf{one task-free program} (layout read from the policy's own vision features, retrieved
-adapters, closed-form knob controller): 8 layouts $1/240\to129/240$, equal to the best per-task programs combined; adapters
-self-distilled from \textbf{one} steered success: 16 and 19/30 & 8 \\
-\midrule
-all perturbed tasks so far & best program per task, summed: frozen 48 $\to$ 479 successes & 23 \\
-\midrule
-new tasks (meta-learning) & 20-episode adaptation on 13 meta-train tasks: $17/130\to82/130$; plain self-imitation on 5 of
-them $5/50$ vs $46/50$; mostly retrieval of trained instructions (see below) & 13 \\
+paraphrases & text rewrite: \texttt{spatial\_lan} mostly $0\to19$--$27$; \textbf{in-network} one-layer edit, text unchanged:
+$1\to29$, $0\to25$ & 15 \\
+moved objects & \textbf{one task-free program}: $1/240\to129/240$ over 8 layouts (= best per-task programs combined); adapter
+from \textbf{one} steered success: 16, 19 & 8 \\
+new tasks & 20-episode adaptation: $17/130\to82/130$ (13 tasks), mostly retrieval of trained instructions & 13 \\
 \bottomrule
-\end{tabularx}
-\end{center}
+\end{tabularx}}
 
-\paragraph{Mechanistic findings (each from agent experiments, verified causally).}
+\vspace{4pt}\noindent\textbf{Mechanisms.}
 \begin{itemize}
-\item Paraphrase failures are lexical: unknown verbs are represented like object nouns; the action expert reads the
-instruction as (token, position) pairs, so a closed-form edit of one layer teaches ``switch = turn'' from one observation.
-\item The whole action is controlled by \textbf{8 near-independent closed-form knobs} at action-expert layer 0 (pseudo-inverse
-of the mean feature Jacobian; gain 0.86--1.10 on unseen tasks, cross-talk below 0.1).
-\item Where the robot goes is decided in the \textbf{last 3--5 of the 10 flow-matching steps}, for the policy's own reading of
-the instruction, the knobs and learned adapters alike.
-\item Placing fails on moved layouts because the descent is gated by the distance to a memorised place point (about 10\,cm
-capture radius); levers stall beyond about 20\,cm because each plan's executed first steps pull back toward memory.
-\item \textbf{Gating is necessary}: the internal controller gives 18/30 gated and 0/30 in each of three ungated or fixed-dose
-variants; an adapter reused on a layout it never saw gives 22/30 switched on after the lift and 4/30 from the start.
-\item \textbf{Steering then distilling} beats distilling scripted trajectories (9/10 vs 2/10, same recipe): steered actions stay
-close to the policy's own, so the adapter learns a shift, not a new motion.
+\item Paraphrase failures are lexical; a closed-form edit of one layer teaches ``switch = turn'' from one observation.
+\item 8 near-independent closed-form \textbf{action knobs} at action-expert layer 0 (gain 0.86--1.10 on unseen tasks).
+\item The destination is decided in the \textbf{last 3--5 of 10 flow steps}; placing is gated by a $\sim$10\,cm capture
+radius around the memorised place point.
+\item \textbf{Gating is necessary}: 18/30 gated vs 0/30 for three ungated or fixed-dose variants; a reused adapter 22/30
+switched on after the lift vs 4/30 from the start.
+\item \textbf{Steer, then distil} beats distilling scripted trajectories (9/10 vs 2/10, same recipe).
 \end{itemize}
 
-\paragraph{Honest status.} The language and layout results are strong and mechanistic. On new tasks (session 5) the agent
-mostly found trained instructions whose execution contains the new goal, a partly benchmark-specific route; the genuinely
-internal result there is relabelled distillation (the VLA executes the new sentence itself after a 40\,s adapter). A
-verification confound (frozen replanning 50 vs 10 steps) was found and fixed; it changes no perturbed-task result. Session 6
-(started today) enforces an \textbf{internal-only rule} (instruction, images and actions unchanged; only weights and
-activations) and adds one-demonstration specification, to test weight programming against plain fine-tuning.
+\noindent\textbf{Caveat.} New-task gains rely partly on LIBERO artefacts (goal reached mid-way through a trained task).
+Session 6 (running) enforces an \textbf{internal-only rule} (instruction, images, actions unchanged) and adds one-demo
+specification, against plain one-demo LoRA (so far 10, 4 and 5/10 on three tasks).
 
 \section{Planned experiments}
-\begin{enumerate}[leftmargin=1.3em]
-\item \textbf{Main table: meta-test on 48 unseen tasks} (6 unseen LIBERO-90 scenes + new-goal \texttt{*\_task} tasks; split
-fixed before any baseline). Arms: frozen; self-imitation; one-demo and three-demo LoRA fine-tuning (\texttt{demolora}); the
-library's procedure under the internal-only rule at zero shot, one demo, and 20 episodes. Frozen library copy, initial
-states 20--49. About 10--12 GPU hours per arm.
-\item \textbf{Weight programming (session 6).} Map from the instruction, scene and demo to a weight change: hypernetwork or
-linear map onto adapter/steering deltas, a basis of task adapters fitted in closed form from one demo, one-layer
-associative edits. Success criterion: match one-demo LoRA with fewer data or a smaller change, or beat it.
-\item \textbf{Library transfer (discovered vs predefined).} Same agent and budget on the reserved, never-seen
-\texttt{libero\_10\_lan}, \texttt{libero\_object\_lan} and \texttt{libero\_object\_swap}: seed library vs grown library
-(script ready, \texttt{compare\_library.py}).
-\item \textbf{Ablations.} Gating (done for swaps; extend to new tasks); internal-only vs text-level programs; agent search vs a
-fixed search over the same tools; comparison with hand-designed mechanistic steering (H\"aon et al., CoRL 2025).
-\item \textbf{Reliability and cost.} Repeat 2--3 agent sessions from the same seed library to report variance of the outcome;
-GPU hours, agent tokens and simulator episodes for every entry.
-\item \textbf{Stretch: a second policy} (\texttt{smolvla\_base} or a larger VLA) on a subset, to test whether knobs, the
-flow-step finding and the procedure carry over.
+\begin{enumerate}
+\item \textbf{Meta-test, 48 unseen tasks} (split fixed in advance): frozen, self-imitation, 1- and 3-demo LoRA, library
+procedure (zero-shot, 1 demo, 20 episodes), internal-only.
+\item \textbf{Weight programming}: instruction/demo $\to$ weight change (hypernetwork, adapter basis, one-layer edits); goal:
+match one-demo LoRA with less data or a smaller change.
+\item \textbf{Discovered vs predefined}: seed vs grown library on the reserved suites.
+\item \textbf{Baselines and ablations}: DiMaS (same model), COAST, Häon et al.; gating; agent vs fixed search.
+\item \textbf{Reliability}: 2--3 repeated sessions; GPU hours, tokens and episodes per result.
 \end{enumerate}
 
-\section{Status: is it a paper yet?}
-Strong now: held-out swap and language results, mechanistic findings with ablations. Missing, in order:
-(1) comparison with one-demo fine-tuning at equal data (meta-test); (2) seed vs grown library on the reserved suites;
-(3) one external steering baseline (DiMaS runs on our model); (4) 2--3 repeated agent sessions. Without (1)--(2) it is a
-strong analysis paper; with them, a full conference paper.
+\section{Status}
+Strong now: swap and language results, mechanisms with ablations. Missing, in order: (1) one-demo fine-tuning comparison;
+(2) seed vs grown library; (3) one external steering baseline; (4) repeated sessions. Without (1)--(2): an analysis paper;
+with them, a full conference paper.
 
-\section{Rough timeline}
-\begin{center}\small
+\section{Timeline}
+{\small
 \begin{tabularx}{\textwidth}{@{}l Y@{}}
 \toprule
-dates & work \\
-\midrule
-Dec 7--13 & Session 6 (weight programming, today); fix anything it exposes in the harness; start meta-test baselines (frozen,
-self-imitation, demo LoRA). \\
-Dec 14--20 & Meta-test evaluation of the library procedure (zero-shot, 1 demo, 20 episodes); session 7 if session 6 opens a
-promising weight-space direction. \\
-Dec 21--27 & Library-transfer comparison on the reserved suites; repeated sessions for variance. \\
-Dec 28--Jan 3 & Ablations (gating on new tasks, agent vs fixed search, hand-designed steering); stretch second policy;
-freeze results. \\
-Jan 4--10 & Full draft: method, mechanisms section, main tables, figures (loop and library, knobs, flow-step timing,
-learning curves). \\
-Jan 11--17 & Internal review; fill gaps with targeted runs only; supplementary material (agent logs, library snapshot). \\
+Dec 7--13 & Session 6; meta-test baselines (frozen, self-imitation, demo LoRA). \\
+Dec 14--20 & Meta-test of the library procedure; session 7 if weight programming looks promising. \\
+Dec 21--27 & Library transfer on reserved suites; repeated sessions. \\
+Dec 28--Jan 3 & Baselines and ablations; freeze results. \\
+Jan 4--17 & Draft, internal review, targeted runs only. \\
 Jan 18--22 & Polish and submit. \\
 \bottomrule
-\end{tabularx}
-\end{center}
+\end{tabularx}}
 
-\paragraph{Risks.} (i) Weight programming may not beat one-demo LoRA; fallback claim: comparable results with an
-interpretable, smaller change, plus the mechanisms. (ii) LIBERO artefacts (success on contact, goal containment) must be
-stated and controlled. (iii) One policy and one benchmark; the stretch experiment and RoboCasa are the answer if reviewers
-ask. (iv) Agent variance across sessions; repeated sessions address it.
+\vspace{4pt}\noindent\textbf{Risks.} Weight programming may not beat one-demo LoRA (fallback: comparable, smaller and interpretable);
+LIBERO artefacts must be stated; one model and benchmark; agent variance.
 
 \end{document}
