@@ -40,6 +40,19 @@ The library becomes larger with each task. Each new task then needs less data.
 \item One agent program solves 8 moved-object layouts without a task name: 1/240 $\to$ 129/240.
 \end{itemize}
 
+\section{Why not code-as-policies?}
+In code-as-policies, the code moves the robot. In our proposal, the code changes the VLA, and the VLA moves the robot.
+Our own results favour the second approach:
+\begin{itemize}
+\item \textbf{Code-as-policies libraries did not transfer.} In our code-as-policies study on LIBERO-90, the grown library
+gave only $+0.026$ success on 20 held-out tasks, compared with the empty library (interval $-0.017$ to $+0.073$).
+\item \textbf{Programs that move the robot do not teach the VLA.} An adapter trained on scripted movements gave 2/10. An
+adapter trained on steered movements of the VLA gave 9/10, with the same recipe.
+\item \textbf{Steering inside the VLA does better than code that moves the robot.} On the same 6 moved-object layouts, our
+programs that carry the object give 82/180. One internal program for all layouts gives 108/180.
+\item \textbf{The result is a better VLA, not a script.} A weight change stays in the VLA and needs no code at run time.
+\end{itemize}
+
 \section{Research questions}
 \begin{enumerate}
 \item Can the agent write a new task into the weights from one demonstration, better than fine-tuning on that demonstration?
