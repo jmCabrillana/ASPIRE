@@ -1,94 +1,107 @@
 \documentclass[10pt]{article}
-\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage[a4paper,margin=1.8cm]{geometry}
 \usepackage{fontspec}
 \usepackage{booktabs,tabularx,array}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
 \usepackage{titlesec}
-\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
 
-\title{\vspace{-1.2cm}\textbf{Proposal: weight programming of a frozen robot policy by a coding agent}}
+\title{\vspace{-1.3cm}\textbf{Proposal: weight programming of a frozen robot policy by a coding agent}}
 \author{}
 \date{}
 
 \begin{document}
 \maketitle
-\vspace{-2.2em}
+\vspace{-3.2em}
+
+\section{Background}
+A vision-language-action model (VLA) is a neural network that reads camera images and an instruction and outputs robot
+actions. We keep the VLA \emph{frozen}: its training does not change. We change it from the inside, at test time, in three
+ways. A \emph{steering vector} is a vector that we add to the activations of one layer. A \emph{weight edit} is a change
+to the weights of one layer that we calculate in one step. An \emph{adapter} is a small set of new weights that we train
+on a few examples. A \emph{coding agent} is a language model that writes these changes as programs, runs tests in
+simulation and keeps the changes that work.
 
 \section{Problem}
-Vision-language-action models (VLAs) often fail on tasks that are a little different from their training.
+VLAs often fail on tasks that are a little different from their training.
 Fine-tuning fixes this, but it needs new demonstrations, changes all the weights and can damage old skills.
 Code-as-policies needs no training, but then the code must do the motor control, and scripts break in new scenes.
-We want to keep the learned motor skills of the VLA and only redirect them.
+We want to keep the learned motor skills of the VLA and only redirect them, with a small change that we can explain.
 
-\section{Proposal}
-A coding agent teaches a frozen VLA a new task by writing a small change into its weights.
-The agent gets only the instruction and at most one demonstration.
-It calculates the change directly or trains a few parameters, never the full model.
-Each verified change goes into a library, with its code and its evidence.
-As the library grows, new tasks should need less data.
-
-\section{Research questions}
+\section{Key challenges}
 \begin{enumerate}
-\item Can the agent write a task into the weights from one demonstration, better than fine-tuning on it?
-\item Can it do this from the instruction alone, with no demonstration?
-\item Does a larger library give better results on new tasks?
-\item Where does a task live in the VLA: which layers, and how many dimensions?
+\item \textbf{No target.} For a new task, nobody knows which weight change does the task. A change needs data that shows
+the correct behaviour.
+\item \textbf{Little data.} One demonstration gives very few examples. Fine-tuning on one demonstration fails on most new
+tasks, and on some tasks it makes the VLA worse.
+\item \textbf{Where to change.} A change in the wrong layer has no effect, or it damages other skills.
+\item \textbf{Missing skills.} A change can redirect a skill that the VLA has. It cannot easily add a skill that the VLA
+never learned.
 \end{enumerate}
+
+\section{Proposed method}
+A coding agent teaches the frozen VLA a new task by writing a small change into its weights. It gets the instruction and
+at most one demonstration. Each part of the method answers one challenge.
+\begin{enumerate}
+\item \textbf{Find a target with steering} (challenge 1). The agent steers the frozen VLA until it does the task, for
+example with calculated controls of the movement. Each success is an example of the correct behaviour, in the VLA's own
+style of movement. The demonstration gives more examples.
+\item \textbf{Write the target into a few layers} (challenge 3). The agent finds the layers that carry the task with causal
+tests. Then it writes the target into these layers only, with a weight edit or a small adapter.
+\item \textbf{Reuse earlier tasks} (challenge 2). Each verified change goes into a library, with its code and its evidence.
+The agent learns a map from the instruction and the first image to a weight change. New tasks start from this map and
+need less data.
+\item \textbf{Verify} (challenges 2 and 3). A change enters the library only if it works on start positions that the agent
+did not use, and if it does not damage old tasks. The final program changes only weights and activations: the
+instruction, the images and the actions stay the same.
+\end{enumerate}
+
+\section{Novelty}
+{\small
+\begin{tabularx}{\textwidth}{@{}p{5.2cm} C C C C C@{}}
+\toprule
+ & uses the learned motor skills & small, explainable change & protects old skills & improves with earlier tasks & agent finds the change \\
+\midrule
+Fine-tuning (e.g.\ LoRA) & yes & no & no & no & no \\
+Code-as-policies & no & yes (code) & yes & partly & yes \\
+Activation steering of VLAs (Häon et al.; DiMaS; COAST) & yes & partly & partly & no & no \\
+Model editing (ROME), adapter generation (Text-to-LoRA)$^*$ & yes & partly & partly & partly & no \\
+\textbf{This proposal} (aim) & yes & yes & yes & yes & yes \\
+\bottomrule
+\end{tabularx}}
+
+\noindent{\footnotesize $^*$Shown on language models only, for facts and text tasks, not for robot skills.}
+
+\vspace{2pt}\noindent Steering of VLAs today changes the style of a movement, such as speed, or it needs many labelled
+rollouts for each task. No method lets an agent find, write and reuse task changes inside a VLA.
 
 \section{Preliminary results}
-All results are on start positions that the agent did not use (frozen VLA $\to$ program, successes).
+All results are on start positions that the agent did not use (successes, frozen VLA $\to$ change).
 \begin{itemize}
-\item \textbf{One edit teaches a word.} A one-layer edit, calculated in one step, teaches the VLA that ``switch'' means
-``turn'': 1/30 $\to$ 29/30.
-\item \textbf{The movement has simple controls.} Eight calculated directions inside the VLA control position, rotation,
-gripper and speed. They add together.
-\item \textbf{One success is enough.} An adapter trained on one steered success learns a new place point: 0/30 $\to$
-16--19/30. On one layer only (19k parameters), it gives 17/30.
-\item \textbf{One program covers many layouts.} One internal program, with no task name, solves 8 moved-object layouts:
-1/240 $\to$ 129/240. On the same layouts, it does better than code that moves the robot (108 against 82 of 180).
-\item \textbf{Steered data teaches better.} An adapter trained on steered movements gives 9/10. Trained on scripted
-movements, it gives 2/10.
-\item \textbf{Fine-tuning leaves room.} Fine-tuning on one demonstration gives 10, 4, 5, 0, 0 and 0 of 10 on six new tasks.
-On one task, it makes the VLA worse (2/10 $\to$ 0/10).
+\item \textbf{A one-layer weight edit teaches a word.} The VLA did not know that ``switch'' means ``turn'': 1/30 $\to$
+29/30.
+\item \textbf{The movement has simple controls.} Eight calculated directions in the VLA control position, rotation, gripper
+and speed. They add together, so a program can steer where the robot goes.
+\item \textbf{One steered success is enough to teach a new place.} When objects are moved, an adapter trained on one steered
+success gives 0/30 $\to$ 16--19/30. On one layer only (19k parameters), it gives 17/30.
+\item \textbf{Steered examples teach better than scripted ones.} An adapter trained on the VLA's steered movements gives
+9/10. Trained on movements that code produced, it gives 2/10.
+\item \textbf{Fine-tuning on one demonstration leaves room.} On 12 new tasks, it clearly helps on 5 tasks only. On 2 tasks
+it makes the VLA worse (for example 2/10 $\to$ 0/10).
 \end{itemize}
-
-\section{Method}
-\begin{enumerate}
-\item \textbf{Task changes.} For each training task, the agent makes a small weight change that does the task. The data
-comes from one demonstration or from successes that steering finds.
-\item \textbf{From task to change.} The agent learns a map from the instruction and the first image to a weight change, for
-example a small hypernetwork, a combination of stored task changes, or a one-layer edit.
-\item \textbf{Internal only.} The final program changes only weights and activations. The instruction, the images and the
-actions stay the same. The test system enforces this.
-\item \textbf{Mechanisms.} For each change, the agent records the layers, the rank and the directions that tasks share.
-\end{enumerate}
 
 \section{Evaluation}
-\begin{itemize}
-\item \textbf{Tasks.} 130 new tasks (LIBERO-90, LIBERO-PRO): 82 for development, 48 for the final test in 6 unseen scenes.
-We fixed the split before the first result.
-\item \textbf{Comparisons.} Frozen VLA, fine-tuning on 1 and 3 demonstrations, self-imitation, and external steering
-methods (DiMaS, COAST).
-\item \textbf{Measures.} Success on 30 unseen start positions per task, data used, size of the change, and damage to old
-tasks.
-\end{itemize}
+130 new tasks (LIBERO-90, LIBERO-PRO): 82 for development, 48 for the final test, in 6 scenes that the agent never sees. We
+compare with the frozen VLA, fine-tuning on 1 and 3 demonstrations, and steering methods for VLAs. We measure success on 30
+unseen start positions per task, the data used, the size of the change and the damage to old tasks.
 
-\section{Expected results}
-\begin{itemize}
-\item Success equal to or better than fine-tuning on one demonstration, with a much smaller change.
-\item Zero-shot success on some new tasks, from the instruction alone.
-\item A map of where tasks live in the VLA.
-\end{itemize}
-
-\section{Risks}
-\begin{itemize}
-\item The changes may not beat fine-tuning. Then the result is equal success with a smaller change that we can explain.
-\item A small change cannot add a skill that the VLA never learned (for example, to lift a frying pan). We report these
-tasks as a limit.
-\item We use one VLA and one benchmark. If time permits, we add a second VLA.
-\end{itemize}
+\section{Expected results and risks}
+We expect success equal to or better than fine-tuning on one demonstration, with a much smaller change. We also expect
+zero-shot success on some tasks and a map of where tasks live in the VLA. If the changes do not beat fine-tuning, the result
+is equal success with a change that we can explain. Tasks that need a missing skill (challenge 4) are a limit that we report.
 
 \end{document}
