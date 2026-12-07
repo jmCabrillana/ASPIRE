@@ -22,6 +22,8 @@ A vision-language-action model (VLA) does not do new tasks well.
 To teach a new task, people fine-tune the VLA on many demonstrations.
 Fine-tuning changes all the weights. Nobody can explain the change.
 The change can also damage tasks that the VLA did before.
+Code-as-policies does not fine-tune, but there the code moves the robot and the VLA learns nothing.
+In our study on LIBERO-90, such a code library did not transfer to new tasks ($+0.026$ success, not significant).
 
 \section{Proposal}
 A coding agent writes a new task into the VLA as a small weight change.
@@ -31,26 +33,18 @@ It calculates the change directly, or it trains a very small part.
 Each change is a library entry: code, the change itself, and the evidence that it works.
 The library becomes larger with each task. Each new task then needs less data.
 
-\vspace{3pt}\noindent\textbf{Why we think that this can work.} Our earlier work shows these facts:
+\section{Preliminary results}
+All results are on start positions that the agent did not use (frozen VLA $\to$ program).
 \begin{itemize}
 \item One edit of one layer, calculated in one step, teaches the VLA a new word (``switch'' = ``turn''): 1/30 $\to$ 29/30.
 \item Eight calculated controls in the VLA set the movement (position, rotation, gripper, speed). They add together.
 \item An adapter trained on one steered success learns a new place point: 0/30 $\to$ 16--19/30.
 \item An adapter on one layer only (19k parameters) gives 17/30. The full adapter (323k) gives 28/30.
-\item One agent program solves 8 moved-object layouts without a task name: 1/240 $\to$ 129/240.
-\end{itemize}
-
-\section{Why not code-as-policies?}
-In code-as-policies, the code moves the robot. In our proposal, the code changes the VLA, and the VLA moves the robot.
-Our own results favour the second approach:
-\begin{itemize}
-\item \textbf{Code-as-policies libraries did not transfer.} In our code-as-policies study on LIBERO-90, the grown library
-gave only $+0.026$ success on 20 held-out tasks, compared with the empty library (interval $-0.017$ to $+0.073$).
-\item \textbf{Programs that move the robot do not teach the VLA.} An adapter trained on scripted movements gave 2/10. An
-adapter trained on steered movements of the VLA gave 9/10, with the same recipe.
-\item \textbf{Steering inside the VLA does better than code that moves the robot.} On the same 6 moved-object layouts, our
-programs that carry the object give 82/180. One internal program for all layouts gives 108/180.
-\item \textbf{The result is a better VLA, not a script.} A weight change stays in the VLA and needs no code at run time.
+\item One internal program solves 8 moved-object layouts without a task name: 1/240 $\to$ 129/240. On 6 of these layouts,
+code that moves the robot gives 82/180. The internal program gives 108/180.
+\item An adapter trained on steered movements of the VLA gives 9/10. An adapter trained on scripted movements gives 2/10.
+\item Fine-tuning on one demonstration gives 10, 4, 5, 0, 0 and 0 of 10 on six new tasks. On one task it damages the frozen
+VLA (2/10 $\to$ 0/10). Thus there is space to do better.
 \end{itemize}
 
 \section{Research questions}
@@ -80,8 +74,6 @@ in 6 scenes that the agent never sees. We fixed this split before the first resu
 methods (DiMaS, COAST).
 \item \textbf{Measures.} Success on 30 unseen start positions per task. Data used (demonstrations, episodes). Size of the
 change (parameters, layers). Damage to the tasks that the VLA could already do.
-\item \textbf{Current baseline.} Fine-tuning on one demonstration gives 10, 4, 5 and 0 of 10 on four tasks. Thus there is
-space to do better.
 \end{itemize}
 
 \section{Expected results}
@@ -90,20 +82,6 @@ space to do better.
 \item Zero-shot success on some unseen tasks, from the instruction alone.
 \item A map of where tasks live in the VLA.
 \end{itemize}
-
-\section{Plan and resources}
-{\small
-\begin{tabularx}{\textwidth}{@{}l Y@{}}
-\toprule
-Week 1 & Agent session on weight programming (now). Baselines on the 48 test tasks. \\
-Week 2 & Second session on the map from task to change. Test on the 48 tasks. \\
-Week 3 & Library growth test: start library against full library. Repeat sessions. \\
-Week 4 & External baselines. Removal tests. Write the report. \\
-\bottomrule
-\end{tabularx}}
-
-\vspace{3pt}\noindent One GPU (32 GB). About 8 GPU hours per agent session and 10--12 GPU hours per evaluation.
-The test system, the data split and the demonstrations are ready.
 
 \section{Risks}
 \begin{itemize}
