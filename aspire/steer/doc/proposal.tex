@@ -1,0 +1,104 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{fontspec}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+
+\title{\vspace{-1.2cm}\textbf{Proposal: weight programming of a frozen robot policy by a coding agent}}
+\author{ASPIRE / steer \quad 2026-12-07}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.2em}
+
+\section{Problem}
+A vision-language-action model (VLA) does not do new tasks well.
+To teach a new task, people fine-tune the VLA on many demonstrations.
+Fine-tuning changes all the weights. Nobody can explain the change.
+The change can also damage tasks that the VLA did before.
+
+\section{Proposal}
+A coding agent writes a new task into the VLA as a small weight change.
+The agent gets the instruction and at most one demonstration.
+The agent does not train the full model.
+It calculates the change directly, or it trains a very small part.
+Each change is a library entry: code, the change itself, and the evidence that it works.
+The library becomes larger with each task. Each new task then needs less data.
+
+\vspace{3pt}\noindent\textbf{Why we think that this can work.} Our earlier work shows these facts:
+\begin{itemize}
+\item One edit of one layer, calculated in one step, teaches the VLA a new word (``switch'' = ``turn''): 1/30 $\to$ 29/30.
+\item Eight calculated controls in the VLA set the movement (position, rotation, gripper, speed). They add together.
+\item An adapter trained on one steered success learns a new place point: 0/30 $\to$ 16--19/30.
+\item An adapter on one layer only (19k parameters) gives 17/30. The full adapter (323k) gives 28/30.
+\item One agent program solves 8 moved-object layouts without a task name: 1/240 $\to$ 129/240.
+\end{itemize}
+
+\section{Research questions}
+\begin{enumerate}
+\item Can the agent write a new task into the weights from one demonstration, better than fine-tuning on that demonstration?
+\item Can the agent do it from the instruction alone, with no demonstration (zero-shot)?
+\item Does a larger library give better results on tasks that the agent did not see?
+\item Where in the network does a task live? How many layers and how many dimensions does a task change need?
+\end{enumerate}
+
+\section{Method}
+\begin{enumerate}
+\item \textbf{Task changes.} For each training task, the agent makes a small weight change that does the task. Sources of
+data: one demonstration, or successes that steering finds.
+\item \textbf{Map from task to change.} The agent learns a map from the instruction (and the first camera image) to a weight
+change. Options: a small hypernetwork, a linear map on a basis of task changes, or a one-layer edit calculated in one step.
+\item \textbf{Rule.} The final program can only change weights and activations. The instruction, the images and the actions
+stay the same. The test system enforces this rule.
+\item \textbf{Mechanisms.} For each change, the agent records the layers, the rank and the shared directions across tasks.
+\end{enumerate}
+
+\section{Evaluation}
+\begin{itemize}
+\item \textbf{Tasks.} 130 new tasks from LIBERO-90 and LIBERO-PRO. 82 tasks for development. 48 tasks for the final test,
+in 6 scenes that the agent never sees. We fixed this split before the first result.
+\item \textbf{Comparisons.} The frozen VLA; fine-tuning on 1 and 3 demonstrations; self-imitation; external steering
+methods (DiMaS, COAST).
+\item \textbf{Measures.} Success on 30 unseen start positions per task. Data used (demonstrations, episodes). Size of the
+change (parameters, layers). Damage to the tasks that the VLA could already do.
+\item \textbf{Current baseline.} Fine-tuning on one demonstration gives 10, 4, 5 and 0 of 10 on four tasks. Thus there is
+space to do better.
+\end{itemize}
+
+\section{Expected results}
+\begin{itemize}
+\item Equal or better success than fine-tuning on one demonstration, with a change that is 10--100 times smaller.
+\item Zero-shot success on some unseen tasks, from the instruction alone.
+\item A map of where tasks live in the VLA.
+\end{itemize}
+
+\section{Plan and resources}
+{\small
+\begin{tabularx}{\textwidth}{@{}l Y@{}}
+\toprule
+Week 1 & Agent session on weight programming (now). Baselines on the 48 test tasks. \\
+Week 2 & Second session on the map from task to change. Test on the 48 tasks. \\
+Week 3 & Library growth test: start library against full library. Repeat sessions. \\
+Week 4 & External baselines. Removal tests. Write the report. \\
+\bottomrule
+\end{tabularx}}
+
+\vspace{3pt}\noindent One GPU (32 GB). About 8 GPU hours per agent session and 10--12 GPU hours per evaluation.
+The test system, the data split and the demonstrations are ready.
+
+\section{Risks}
+\begin{itemize}
+\item The weight changes can fail to do better than fine-tuning. Then we show equal results with a smaller change that we
+can explain.
+\item Some tasks need a movement that the VLA never learned (example: lift a frying pan). A small change possibly cannot
+supply it. We will report these tasks as a limit.
+\item We use one VLA and one benchmark. If time permits, we test a second VLA.
+\end{itemize}
+
+\end{document}
