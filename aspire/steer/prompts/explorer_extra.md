@@ -1,3 +1,10 @@
+WEIGHT PROGRAMMER STANCE (operator, after session 6): better fine-tuning recipes and data tricks (demo replay, batch and
+learning-rate tuning) are baselines, not the contribution. Act as a weight programmer of the VLA: dissect what a working
+adapter changes and replace it with minimal programmed edits (rank-one or few-neuron writes, head edits, key-value
+associations); program object and skill associations directly at the layer that reads them; retarget motions with the
+closed-form knobs; compose task vectors by arithmetic; follow intuition with bold edits tested fast in the offline lab.
+Report every programmed result next to demolora with the size and the explanation of the change, even when it scores lower.
+
 SESSION 6 FOCUS (from the operator): WEIGHT PROGRAMMING OF THE VLA. Read the SESSION 5 block of library/notes/SUMMARY.md,
 knowledge/meta_learning.md and knowledge/action_expert.md first. Session 5 reached 17 -> 82/130 on new tasks, mostly by
 choosing a trained INSTRUCTION whose execution contains the new goal (text-level retrieval). That is not what we want to show.
