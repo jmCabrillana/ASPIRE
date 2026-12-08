@@ -55,8 +55,8 @@ tests. Then it writes the target into these layers only, with a weight edit or a
 \item \textbf{Reuse earlier tasks} (challenge 2). Each verified change goes into a library, with its code and its evidence.
 The agent learns a map from the instruction and the first image to a weight change. New tasks start from this map and
 need less data.
-\item \textbf{Verify} (challenges 2 and 3). A change enters the library only if it works on start positions that the agent
-did not use, and if it does not damage old tasks. The final program changes only weights and activations: the
+\item \textbf{Verify} (challenges 2 and 3). A change enters the library only if it works on starting setups that the agent
+never used during development, and if it does not damage old tasks. The final program changes only weights and activations: the
 instruction, the images and the actions stay the same.
 \end{enumerate}
 
@@ -80,7 +80,7 @@ Model editing (ROME), adapter generation (Text-to-LoRA)$^*$ & yes & partly & par
 rollouts for each task. No method lets an agent find, write and reuse task changes inside a VLA.
 
 \section{Preliminary results}
-All results are on start positions that the agent did not use (successes, frozen VLA $\to$ change).
+All results are on starting setups (object positions) that the agent never used during development (successes, frozen VLA $\to$ change).
 \begin{itemize}
 \item \textbf{A one-layer weight edit teaches a word.} The VLA did not know that ``switch'' means ``turn'': 1/30 $\to$
 29/30.
@@ -97,7 +97,7 @@ it makes the VLA worse (for example 2/10 $\to$ 0/10).
 \section{Evaluation}
 130 new tasks (LIBERO-90, LIBERO-PRO): 82 for development, 48 for the final test, in 6 scenes that the agent never sees. We
 compare with the frozen VLA, fine-tuning on 1 and 3 demonstrations, and steering methods for VLAs. We measure success on 30
-unseen start positions per task, the data used, the size of the change and the damage to old tasks.
+unseen starting setups per task, the data used, the size of the change and the damage to old tasks.
 
 \section{Expected results and risks}
 We expect success equal to or better than fine-tuning on one demonstration, with a much smaller change. We also expect
