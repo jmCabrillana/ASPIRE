@@ -83,15 +83,20 @@ rollouts for each task. No method lets an agent find, write and reuse task chang
 All results are on starting setups (object positions) that the agent never used during development (successes, frozen VLA $\to$ change).
 \begin{itemize}
 \item \textbf{A one-layer weight edit teaches a word.} The VLA did not know that ``switch'' means ``turn'': 1/30 $\to$
-29/30.
+29/30. This applies the rank-one edit of ROME (Meng et al., 2022), made for facts in language models, to a VLA.
 \item \textbf{The movement has simple controls.} Eight calculated directions in the VLA control position, rotation, gripper
-and speed. They add together, so a program can steer where the robot goes.
+and speed. They add together, so a program can steer where the robot goes. Earlier VLA steering changes only the style of a
+movement, such as speed (Häon et al., 2025; DiMaS, 2026), and DiMaS found linear steering of SmolVLA unreliable.
 \item \textbf{One steered success is enough to teach a new place.} When objects are moved, an adapter trained on one steered
-success gives 0/30 $\to$ 16--19/30. On one layer only (19k parameters), it gives 17/30.
+success gives 0/30 $\to$ 16--19/30. On one layer only (19k parameters), it gives 17/30. Steering finds the data, and a LoRA
+adapter (Hu et al., 2022) stores it.
 \item \textbf{Steered examples teach better than scripted ones.} An adapter trained on the VLA's steered movements gives
-9/10. Trained on movements that code produced, it gives 2/10.
-\item \textbf{Fine-tuning on one demonstration leaves room.} On 12 new tasks, it clearly helps on 5 tasks only. On 2 tasks
-it makes the VLA worse (for example 2/10 $\to$ 0/10).
+9/10. Trained on movements that code produced, as in code-as-policies (Liang et al., 2023), it gives 2/10.
+\item \textbf{A tiny programmed edit almost matches fine-tuning.} On 12 new tasks with one demonstration, one-layer
+associations keyed on the instruction (2,560 numbers, ROME-style) give 27/120. LoRA fine-tuning (about 150,000 numbers) gives
+33/120. The frozen VLA gives 7/120.
+\item \textbf{Fine-tuning on one demonstration leaves room.} It clearly helps on only 5 of the 12 tasks. On 2 tasks it makes
+the VLA worse (for example 2/10 $\to$ 0/10).
 \end{itemize}
 
 \section{Evaluation}
