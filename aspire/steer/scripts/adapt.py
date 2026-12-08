@@ -47,7 +47,8 @@ OUT = HERE / "outputs" / "adapt"
 DEMOS = HERE / "outputs" / "demos"
 DEMOS_TEST = HERE / "outputs" / "demos_test"          # meta-test demonstrations: operator evaluation only
 DEV = range(0, 20)
-BUILTIN = ("frozen", "selfimit", "demolora")
+BUILTIN = ("frozen", "selfimit", "demolora", "demolora_b")
+DAMAGE = [("libero_goal", 2), ("libero_spatial", 0), ("libero_object", 0), ("libero_10", 2)]   # trained tasks, damage check
 
 
 class BudgetExceeded(RuntimeError):
@@ -90,10 +91,10 @@ class Env:
         return res
 
 
-def _train(env, files: list[str]) -> str:
-    """LoRA on the given successful episodes (fixed recipe), returns the baseline program."""
+def _train(env, files: list[str], extra: list[str] | None = None) -> str:
+    """LoRA on the given successful episodes (fixed recipe unless `extra` sets --accum/--lr), returns the baseline program."""
     r = subprocess.run([PY, str(HERE / "scripts" / "baselines" / "selfimit_train.py"), "--files", *files,
-                        "--out", str(env.workdir / "adapter")], cwd=HERE, capture_output=True, text=True)
+                        "--out", str(env.workdir / "adapter"), *(extra or [])], cwd=HERE, capture_output=True, text=True)
     if r.returncode != 0:
         env.log(f"training failed: {r.stderr[-300:]}")
         return "none"
@@ -118,6 +119,11 @@ def builtin(name: str):
             env.log(f"demolora: {len(env.demos)} demonstrations")
             return _train(env, env.demos) if env.demos else "none"
         return demolora
+    if name == "demolora_b":
+        def demolora_b(env):                        # same data, the better recipe found in session 6 (E110)
+            env.log(f"demolora_b: {len(env.demos)} demonstrations, shuffled batch 4, lr 1e-3, cosine")
+            return _train(env, env.demos, ["--accum", "4", "--lr", "1e-3"]) if env.demos else "none"
+        return demolora_b
     raise SystemExit(f"unknown built-in entry {name}")
 
 
@@ -183,6 +189,8 @@ def main() -> None:
     p.add_argument("--minutes", type=float, default=15, help="wall-clock limit per adaptation (enforced)")
     p.add_argument("--internal", action="store_true", help="evaluate under the internal-only rule (session 6)")
     p.add_argument("--eval", help="held-out initial states (default 20-29 meta-train, 20-49 meta-test)")
+    p.add_argument("--damage", action="store_true",
+                   help="also run the adapted program on 4 trained tasks (their own instructions, states 20-24) vs frozen")
     p.add_argument("--operator", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     p.add_argument("--suite", help=argparse.SUPPRESS)
@@ -234,13 +242,23 @@ def main() -> None:
                           OUT / "_frozen" / Path(base_prog).stem / f"{suite}__{task}__{eval_eps}", False)
         k_p = sum(e["success"] for e in prog["episodes"]); k_b = sum(e["success"] for e in base["episodes"])
         n_e = len(prog["episodes"])
+        damage = None
+        if a.damage and program != "none":
+            d_prog = d_base = 0
+            for ds, dt in DAMAGE:
+                r_p, _ = heldout(program, ds, dt, "20-24", work / "damage" / f"{ds}__{dt}", a.internal)
+                r_b, _ = heldout(base_prog, ds, dt, "20-24",
+                                 OUT / "_frozen" / Path(base_prog).stem / f"{ds}__{dt}__20-24", False)
+                d_prog += sum(e["success"] for e in r_p["episodes"]); d_base += sum(e["success"] for e in r_b["episodes"])
+            damage = f"{d_base}->{d_prog}/{5 * len(DAMAGE)}"
         out = {"suite": suite, "task": task, "entry": a.entry, "program": program, "episodes_spent": spent,
+               "damage_trained_tasks": damage,
                "demos": len(demos_for(suite, task, a.demos)), "internal": a.internal,
                "adapt_minutes": round((time.time() - t0) / 60, 1), "eval": eval_eps,
                "frozen": f"{k_b}/{n_e}", "adapted": f"{k_p}/{n_e}", "error": error}
         rec.write_text(json.dumps(out, indent=1) + "\n")
         line = (f"| {a.tag} | {suite} {task} | {spent} | {out['demos']} | {'yes' if a.internal else 'no'} | {k_b}/{n_e} | "
-                f"{k_p}/{n_e} | {out['adapt_minutes']} | {error or ''} |")
+                f"{k_p}/{n_e} | {out['adapt_minutes']} | {error or ''}{(' damage ' + damage) if damage else ''} |")
         res_md = OUT / "RESULTS.md"
         header = "| tag | task | episodes | demos | internal | frozen | adapted | minutes | error |\n|---|---|---|---|---|---|---|---|---|\n"
         if not res_md.exists():

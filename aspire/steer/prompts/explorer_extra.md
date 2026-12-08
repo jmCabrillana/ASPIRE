@@ -1,3 +1,31 @@
+SESSION 7 FOCUS (from the operator): WEIGHT-SPACE PROGRAMMING OF SMOLVLA. Read first: the SESSION 6 block of
+library/notes/SUMMARY.md, knowledge/action_expert.md, and the operator's reference: Takehi et al., "Sparks of Weight-Space
+Programming" (MIT, Nov 2026, https://rikiyat.github.io/blog/weight-space-programming/): an LLM reads a network's weights like a
+program and WRITES or EDITS them directly: whole small policies written layer by layer from zero weights, a failure direction
+(looping) found in two MLP layers of Qwen-0.8B and subtracted from 64 output columns (MATH-500 8 -> 48), a dedicated path of a
+few units per layer added to a trained control policy that switches on only in one situation (1,024/1,024 episodes).
+Gradients are allowed when the programmer decides exactly what changes. A robot extension (π0.5, real arm) refit the action
+expert's Q/K in closed form (1% of weights) to make the robot faster. Session 6 stayed small (rank-one values, one bias
+vector). This session: CONSEQUENTIAL, multi-part weight programs in SmolVLA, written from understanding, each with its
+mechanism. Targets, in order of priority:
+1. COMPILE A PROGRAM INTO THE WEIGHTS. The session-4 internal controller (holding gate + destination knob at expert L0 toward
+   the plate found in the image; spatial_swap 2 18/30 held-out) runs as Python hooks. Write it as a circuit inside the network
+   instead: units that detect "holding" from the state/wrist features, units that read the plate position from the vision
+   tokens, and output weights that write the knob direction with that gain. No runtime code: the program only loads the
+   edited weights. Compare with the hook version and the frozen VLA.
+2. REMOVE A FAILURE DIRECTION (the Qwen 'looping' analogue). Hovering and the ~10 cm descent capture radius (E47, E61) are the
+   VLA's main failure on moved layouts. Find what writes them in the weights and edit it (subtract, rescale, re-route) so that
+   the VLA descends beyond 20 cm; test on spatial_swap 1/3/6 (still at 0) and check that trained layouts are not damaged.
+3. A DEDICATED TASK PATH (the Kinetix analogue). Session 6 found that a new task mostly changes how the expert reads the
+   (wrist) image, and that one-demo edits damage some tasks. Write a small separate path (a few units per layer) that detects
+   the new task (instruction words and scene) and injects the task change only then, so old tasks are untouched by design.
+   Evaluate with scripts/adapt.py --demos 1 --internal --damage against --entry demolora and --entry demolora_b (one-demo LoRA
+   with the better recipe of session 6: the fair baseline).
+RULES FOR THIS SESSION: report for every program the fraction of weights changed, which components, and why; open-loop demo
+replay (E109) is allowed only in ablations (tags starting with abl_), because it depends on LIBERO's near-identical start
+states; run --damage on every main entry; internal-only rule and one simulator job at a time as before. Programmed results
+that score below LoRA still count when the change is smaller, explained, or protects old tasks: say which.
+
 WEIGHT PROGRAMMER STANCE (operator, after session 6): better fine-tuning recipes and data tricks (demo replay, batch and
 learning-rate tuning) are baselines, not the contribution. Act as a weight programmer of the VLA: dissect what a working
 adapter changes and replace it with minimal programmed edits (rank-one or few-neuron writes, head edits, key-value
