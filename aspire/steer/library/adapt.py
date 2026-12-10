@@ -1,4 +1,11 @@
-"""THE LIBRARY'S ADAPTATION PROCEDURE, v8 (session 6, internal-only): REPLAY -> COMPILE -> PRACTISE -> RECOMPILE.
+"""THE LIBRARY'S ADAPTATION PROCEDURE, v9 (session 7): v8 + ROUTING. Every final adapter is returned as a ROUTED program
+(programs/templates/routed_adapter_program.py): attached only when the VLA's own instruction x scene key (steerlib/router.py,
+VLM L2 language + agentview tokens of the first observation) matches the adapted task (s7_routed: one-demo LoRA 33/60 with damage
+18.7/20 vs always-on 35/60 with damage 5.5/20). NO DEMONSTRATION (env.demos == []): the v4b teachers (retrieved trained skills,
+sequences, counterfactual layouts, experience store) generate the first successes, which are distilled relabelled with the new
+instruction (E96; one success is enough, E99) and routed. v8 kept as adapt_v8.py.
+
+v8 (session 6, internal-only): REPLAY -> COMPILE -> PRACTISE -> RECOMPILE.
 
 v8 (E110): with more than one episode of data the baseline recipe (batch 1, fixed order, lr 1e-4, 300-400 steps) UNDERFITS
 (~1.5 passes per chunk; corrective labels not learned at all): replays and practice successes are compiled with the shuffled,
@@ -69,11 +76,32 @@ def _wins(env, res):
     return [env.last_dir / f"episode_{e['episode']}.npz" for e in res["episodes"] if e["success"]]
 
 
+def _route(env, adapter_base: str, files=None) -> str:
+    """Wrap a compiled adapter (path without extension) into a routed program; key from the first frame of `files` (or of any
+    episode saved during adaptation)."""
+    files = [str(f) for f in (files or [])] or sorted(str(f) for f in env.workdir.glob("**/episode_*.npz"))[:1]
+    if not files:
+        env.log("v9: no frame for the route key, adapter left always on")
+        return None
+    key = env.workdir / "route_key.pt"
+    r = subprocess.run([PY, str(LIB / "tools" / "compile_route_key.py"), "--out", str(key), "--instr", env.instruction, files[0]],
+                       cwd=LIB.parent, capture_output=True, text=True)
+    if r.returncode != 0:
+        env.log(f"v9: route key failed {r.stderr[-300:]}")
+        return None
+    env.log(f"v9: {r.stdout.strip()[-400:]}")
+    prog = env.workdir / "routed_program.py"
+    prog.write_text((LIB / "programs" / "templates" / "routed_adapter_program.py").read_text()
+                    .replace("ADAPTER_PATH", str(Path(adapter_base).resolve())).replace("KEY_PATH", str(key.resolve())))
+    return str(prog)
+
+
 def _teacher(env):
     """No demonstration: the v4b text-level search (retrieved skills, sequences, counterfactual layouts) GENERATES successes;
     they are distilled RELABELLED with the new instruction (E96) and only that adapter is returned (internal-only)."""
     import adapt_v4b as v4b
-    v4b.MIN_DISTIL = 2
+    v4b.MIN_DISTIL = 1                                    # v9: one teacher success is enough to distil from (E99)
+    v4b.LIMIT_SEC = 12.0 * 60                             # leave time for the route key
     n0 = len(v4b.EXPERIENCE.read_text().splitlines()) if v4b.EXPERIENCE.exists() else 0
     plan = v4b.adapt(env)
     env.log(f"v6: no demos, teacher plan {plan}")
@@ -91,7 +119,7 @@ def _teacher(env):
     prog = env.workdir / "teacher_adapter_program.py"
     prog.write_text(tpl.replace("ADAPTER_PATH", str(out.resolve())))
     env.log(f"v6: teacher distilled adapter {src.name} ({rec.get('successes')}/{rec.get('trials')} plan wins)")
-    return str(prog)
+    return _route(env, str(out)) or str(prog)
 
 
 def adapt(env):
@@ -157,4 +185,5 @@ def adapt(env):
     env.log(f"v6: tally {json.dumps({Path(p).name: t for p, t in tally.items()})} -> {Path(best).name}")
     current = best
     (env.workdir / "v6.json").write_text(json.dumps({"program": current, "wins": [str(w) for w in wins]}))
-    return current
+    routed = _route(env, current[: -len("_program.py")], files=[demos[0]] if demos else None) if left() > 75 else None
+    return routed or current

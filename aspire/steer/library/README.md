@@ -41,6 +41,7 @@
 | `adapters/pmB1-3`, `pmA1`, `pmC1-2`, `place_keys_v2.npy`, `scene_keys.pt`, `references/reach_frames.npz` | session-4 place memories learned from the bank's own use, contrastive spot-C key, scene-gate keys (E83), trained-layout reach frames (E84) |
 | `steerlib/placemem.py` | plate scores / plate search / layout key / nearest key (session 4) |
 | `adapt.py` (+ `adapt_v1.py`, `adapt_v2.py`) | SESSION 5 DELIVERABLE: adapt(env) -> program for a NEW task with 20 episodes (retrieve trained skills by scene key + goal containment, bandit, distil a learned skill, store experience) |
+| `knowledge/weight_programs.md` | session 7 synthesis: appended-unit circuits, what the expert can read (holding, eef, over-plate; not the plate position), the 3-head proprio anchor, dedicated task paths with protect loss |
 | `knowledge/meta_learning.md` | session 5 synthesis: scene habits, goal containment, relabelled distillation, what does not transfer |
 | `steerlib/skills.py`, `steerlib/seqprog.py`, `tools/distil.py`, `tools/first_frames.py` | trained-skill index + candidates, skill-plan programs (sequences, lift switch, mux screening), relabelled LoRA distillation, first-frame renderer |
 | `skills/trained_first_frames.npz`, `skills/experience.jsonl`, `adapters/learned/` | scene keys of the 40 trained tasks; experience store of adapted tasks; learned-skill adapters |
