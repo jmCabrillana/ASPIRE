@@ -97,6 +97,11 @@ associations keyed on the instruction (2,560 numbers, ROME-style) give 27/120. L
 33/120. The frozen VLA gives 7/120.
 \item \textbf{Fine-tuning on one demonstration leaves room.} It clearly helps on only 5 of the 12 tasks. On 2 tasks it makes
 the VLA worse (for example 2/10 $\to$ 0/10).
+\item \textbf{A switch inside the VLA prevents forgetting.} Fine-tuning on one demonstration, always on, drops 4 tasks that the
+VLA knew from 19/20 to about 5/20. The same adapter, switched on only when the VLA's own representation of the instruction
+matches the new task, keeps them (19/20) and still gives 33/60 on 6 new tasks (routed adapters, e.g.\ CORAL, 2026).
+\item \textbf{A dedicated path keeps old skills but learns less.} 24 added units (0.012\% of the weights), switched on only
+for the new task, keep the known tasks (18/20) but give 15/60 on the new tasks (path design after Takehi et al., 2026).
 \end{itemize}
 
 \section{Evaluation}
