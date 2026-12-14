@@ -1,4 +1,4 @@
-\documentclass[border=12pt]{standalone}
+\documentclass[border=14pt]{standalone}
 \usepackage{fontspec}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,calc}
@@ -6,62 +6,38 @@
 \definecolor{blue}{HTML}{2563EB}
 \definecolor{teal}{HTML}{0F766E}
 \definecolor{tealbg}{HTML}{ECFDF5}
-\definecolor{amber}{HTML}{B45309}
 \definecolor{grey}{HTML}{6B7280}
 \begin{document}
 \begin{tikzpicture}[
-  font=\sffamily\small,
-  step/.style={draw=#1, rounded corners=4pt, line width=0.8pt, fill=white, align=center, text width=3.3cm,
-               minimum height=1.45cm, inner sep=4pt},
-  arr/.style={-{Stealth[length=2.6mm]}, line width=0.9pt, draw=ink},
-  note/.style={font=\sffamily\scriptsize, text=grey, align=center},
-  title/.style={font=\sffamily\bfseries\normalsize, text=#1, anchor=west}
+  font=\sffamily,
+  box/.style={draw=#1, fill=white, rounded corners=6pt, line width=1pt, align=center,
+              text width=3.4cm, minimum height=1.5cm, inner sep=5pt},
+  arr/.style={-{Stealth[length=3mm]}, line width=1.1pt, draw=#1},
+  lbl/.style={font=\sffamily\bfseries\large, text=#1, anchor=west}
 ]
-% columns: 1.9, 6.0, 10.1, 14.2
+% ---- Build (top) ----
+\node[lbl=blue] at (-1.9,1.35) {1.\ Build: once per new task};
+\node[box=blue] (f) at (0,0)   {\textbf{Task fails}\\\small frozen VLA};
+\node[box=blue] (x) at (4.6,0) {\textbf{Agent finds a fix}\\\small library first,\\then papers};
+\node[box=blue] (v) at (9.2,0) {\textbf{Verified?}\\\small on unseen setups};
+\draw[arr=ink] (f) -- (x);
+\draw[arr=ink] (x) -- (v);
 
-% ===== A. Building the library =====
-\node[title=blue] at (0,0) {A. Building the library (for each new task, before deployment)};
-\node[step=blue] (a1) at (1.9,-1.3)  {\textbf{1. Fail}\\the frozen VLA\\fails a new task};
-\node[step=blue] (a2) at (6.0,-1.3)  {\textbf{2. Diagnose}\\look inside the model:\\what goes wrong, where};
-\node[step=blue] (a3) at (10.1,-1.3) {\textbf{3. Choose}\\an intervention: library\\first, then literature};
-\node[step=blue] (a4) at (14.2,-1.3) {\textbf{4. Test}\\on practice setups;\\adjust, combine};
-\draw[arr] (a1) -- (a2); \draw[arr] (a2) -- (a3); \draw[arr] (a3) -- (a4);
+% ---- Library (middle) ----
+\node[draw=teal, fill=tealbg, rounded corners=8pt, line width=1.4pt, align=center,
+      text width=12.6cm, minimum height=1.3cm] (lib) at (4.6,-2.4)
+  {\textbf{\large\color{teal}Library: a record of what works}\\[1pt]
+   \small each entry = \textit{what} to change in the model $\cdot$ \textit{when} to apply it $\cdot$ its score};
+\draw[arr=teal] (v.south) -- node[right, font=\small\sffamily, text=teal]{yes: store} (v.south |- lib.north);
+\draw[arr=teal, dashed] ($(lib.north)+(-0.6,0)$) -- node[left, font=\small\sffamily, text=teal]{reuse} ($(x.south)+(-0.6,0)$);
 
-\node[step=amber] (a5) at (14.2,-3.7) {\textbf{5. Verify}\\on unseen setups,\\old tasks not harmed};
-\node[step=teal, text width=3.6cm] (a6) at (9.9,-3.7) {\textbf{6. Store an entry}\\\textit{what} it changes,\\\textit{when} it applies,\\its \textit{verified score}};
-\draw[arr] (a4) -- (a5);
-\draw[arr] (a5) -- node[note, above]{pass} (a6);
-\draw[arr, draw=amber] (a5.east) -- ++(0.45,0) |- node[note, pos=0.25, right]{fail} (a4.east);
-
-\node[draw=teal, fill=tealbg, rounded corners=5pt, line width=1pt, align=left, text width=5.6cm, inner sep=6pt]
-  (lib) at (3.6,-3.7) {\textbf{\color{teal}Library = record of what works}\\[1pt]
-  \scriptsize $\bullet$ one-page playbook: problem $\to$ entry\\
-  $\bullet$ tools: knobs, weight edits, adapters, scripts\\
-  $\bullet$ facts: where things live in the model};
-\draw[arr, draw=teal] (a6) -- (lib);
-\draw[arr, draw=teal, dashed] (lib.north east) -- node[note, right, pos=0.55]{reuse} (a3.south west);
-
-% ===== B. Using the library =====
-\node[title=teal] at (0,-5.6) {B. Using the library (at every step of a robot episode)};
-\node[step=teal] (b1) at (1.9,-6.9)  {\textbf{Observe}\\camera images,\\instruction, arm state};
-\node[step=teal] (b2) at (6.0,-6.9)  {\textbf{Which entry?}\\match the task:\\scene, instruction,\\model's own signals};
-\node[step=teal] (b3) at (10.1,-6.9) {\textbf{When?}\\only in the right phase\\(e.g. while holding)};
-\node[step=teal] (b4) at (14.2,-6.9) {\textbf{How much?}\\calculated amount,\\corrected by feedback};
-\draw[arr] (b1) -- (b2); \draw[arr] (b2) -- (b3); \draw[arr] (b3) -- (b4);
-\node[note] at (6.0,-8.0) {no match: model left unchanged};
-
-\node[step=ink] (b5) at (14.2,-9.3) {\textbf{Frozen VLA acts}\\with the change\\applied inside it};
-\node[step=ink, text width=6.2cm] (b6) at (8.6,-9.3) {\textbf{After the episode}\\every change is removed; the weights\\are checked to be the original ones};
-\draw[arr] (b4) -- (b5);
-\draw[arr] (b5) -- (b6);
-\draw[arr, draw=grey] (b5.east) -- ++(0.45,0) |- node[note, pos=0.25, right]{next step} ($(b1.north)+(0,0.25)$) -- (b1.north);
-
-% ===== Example =====
-\node[note, align=left, anchor=west, text=ink, font=\sffamily\small] at (0,-10.75)
-  {\textbf{Example (moved plate):} \textit{which} = the plate is not where training put it;
-   \textit{when} = only after the bowl is grasped;};
-\node[note, align=left, anchor=west, text=ink, font=\sffamily\small] at (0,-11.25)
-  {\textit{how much} = knob amount that moves the target to the plate seen in the camera.
-   Result 0/30 $\to$ 18/30 (always on: 0/30).};
+% ---- Use (bottom) ----
+\node[box=teal] (o) at (0,-4.8)   {\textbf{Robot sees}\\\small scene + instruction};
+\node[box=teal] (p) at (4.6,-4.8) {\textbf{Pick an entry}\\\small which? when?\\how much?};
+\node[box=ink]  (a) at (9.2,-4.8) {\textbf{Frozen VLA acts}\\\small with the change\\inside it};
+\draw[arr=ink] (o) -- (p);
+\draw[arr=ink] (p) -- (a);
+\draw[arr=teal] (lib.south) -- (p.north);
+\node[lbl=teal] at (-1.9,-6.15) {2.\ Use: at every robot step \quad\mdseries\small\color{grey}(weights never change)};
 \end{tikzpicture}
 \end{document}
