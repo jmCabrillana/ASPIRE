@@ -63,6 +63,8 @@ class Context:
         self.memory, self._dirs = {}, {}
         self.policy, self.steering, self.introspect = policy, steering, introspect
         self.vla = policy.policy if policy is not None else None
+        if external_only():                             # Code-as-Policies baseline: the VLA is a black box
+            self.policy = self.steering = self.introspect = self.vla = None
         self._given = task.instruction
         self._instruction = task.instruction
         self.logs: list[dict] = []
@@ -79,6 +81,11 @@ class Context:
             raise PermissionError("internal-only mode: the instruction reaches the VLA unchanged (act on weights/activations)")
         self._instruction = value
 
+    def _no_external(self, what: str) -> None:
+        if external_only():
+            raise PermissionError(f"external-only mode (Code-as-Policies baseline): {what} is not allowed; the program may read "
+                                  "observations, choose the instruction and replace actions, but not reach inside the VLA")
+
     @property
     def vlm_layers(self):
         return self.vla.model.vlm_with_expert.get_vlm_model().text_model.layers
@@ -88,12 +95,14 @@ class Context:
         return self.vla.model.vlm_with_expert.lm_expert.layers
 
     def hook(self, module, fn, pre: bool = False, kwargs: bool = False):
+        self._no_external("ctx.hook")
         h = (module.register_forward_pre_hook(fn, with_kwargs=kwargs) if pre
              else module.register_forward_hook(fn, with_kwargs=kwargs))
         self._handles.append(h)
         return h
 
     def patch(self, obj, name: str, value) -> None:
+        self._no_external("ctx.patch")
         top = (self.vla, getattr(self.vla, "model", None)) if self.vla is not None else ()
         if internal_only() and (not isinstance(obj, torch.nn.Module) or any(obj is x for x in top)):
             raise PermissionError("internal-only mode: patch modules inside the network only (not the policy's input path)")
@@ -103,6 +112,7 @@ class Context:
     @torch.no_grad()
     def edit_weights(self, tensor: torch.Tensor, fn) -> None:
         """In-place weight edit for this episode (e.g. scale a neuron's row, add a rank-one update, zero a head)."""
+        self._no_external("ctx.edit_weights")
         self._weights.append((tensor, tensor.detach().clone()))
         tensor.copy_(fn(tensor.detach().clone()))
 
@@ -111,6 +121,7 @@ class Context:
 
     def direction(self, name: str, layer: int) -> tuple[str, int, torch.Tensor, float]:
         """(where, layer, unit vector, spread) of a stored direction at one layer; strength = k * spread is a k-sigma push."""
+        self._no_external("steering directions")
         d = self._dirs.setdefault(name, load_direction(name))
         return d["where"], layer, d["unit"][layer], float(d["spread"][layer])
 
@@ -137,6 +148,13 @@ class Context:
 
 
 _MISSING = object()
+
+
+def external_only() -> bool:
+    """External-only evaluation (Code-as-Policies baseline, session 10): the program sees the observations, may choose the
+    instruction and replace the executed actions, and treats the VLA as a black box (no hooks, patches, weight edits, adapters,
+    steering or internals)."""
+    return os.environ.get("STEER_EXTERNAL") == "1"
 
 
 def internal_only() -> bool:

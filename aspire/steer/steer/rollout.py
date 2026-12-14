@@ -149,7 +149,10 @@ def run_episode(env: OffScreenRenderEnv, policy: Policy, task: Task, episode: in
             ctx.t = steps
         due = policy.chunk_due()
         terms = []
-        if due and program is not None:
+        if due and program is not None and os.environ.get("STEER_EXTERNAL") == "1":
+            if program(steps, obs, None):
+                raise PermissionError("external-only mode: programs may not return steering terms")
+        elif due and program is not None:
             # internal-only mode: the program reads a copy, so editing the observation cannot reach the VLA
             seen = {k: (v.copy() if hasattr(v, "copy") else v) for k, v in obs.items()} if _internal() else obs
             terms = program(steps, seen, internals) or []

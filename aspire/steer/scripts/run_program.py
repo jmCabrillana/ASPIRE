@@ -72,6 +72,8 @@ def main() -> None:
     p.add_argument("--n-action-steps", type=int, help="replan every n steps instead of 50")
     p.add_argument("--out", type=Path, help="output folder (default outputs/programs/<program>/<suite>__<task>)")
     p.add_argument("--blind", action="store_true", help="hide the suite and task id from the program (instruction only)")
+    p.add_argument("--external", action="store_true",
+                   help="external-only (Code-as-Policies baseline): no access to weights, activations or internals")
     p.add_argument("--internal", action="store_true",
                    help="internal-only: the program may change weights/activations, not the instruction, inputs or actions")
     a = p.parse_args()
@@ -80,6 +82,10 @@ def main() -> None:
         os.environ["STEER_BLIND"] = "1"
     if a.internal:
         os.environ["STEER_INTERNAL"] = "1"
+    if a.external:
+        os.environ["STEER_EXTERNAL"] = "1"
+    if os.environ.get("STEER_INTERNAL") == "1" and os.environ.get("STEER_EXTERNAL") == "1":
+        raise SystemExit("--internal and --external exclude each other")
     eps = parse_episodes(a.episodes)
     if max(eps) > DEV_MAX and not a.heldout:
         raise SystemExit(f"episodes above {DEV_MAX} are held out; use 0-{DEV_MAX}")
@@ -95,7 +101,7 @@ def main() -> None:
         data = load_direction(d)
         for layer in range(data["unit"].shape[0]):
             dirs[f"{d}@{layer}"] = (data["where"], layer, data["unit"][layer])
-    intro = Introspect(policy, directions=dirs)
+    intro = None if os.environ.get("STEER_EXTERNAL") == "1" else Introspect(policy, directions=dirs)
     res = evaluate(policy, steering, intro, load_task(a.suite, a.task), eps, module, a.trace, out, a.save_obs)
     res.update(program=name, suite=a.suite, task=a.task, n_action_steps=n_steps, library_hash=library_hash())
     (out / ("summary_heldout.json" if a.heldout else "summary.json")).write_text(json.dumps(res, indent=1) + "\n")
