@@ -18,9 +18,20 @@ import torch
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 os.environ.setdefault("TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD", "1")   # LIBERO init-state files are pickled numpy arrays
-from libero import benchmark
-from libero.envs import OffScreenRenderEnv
-from libero.utils import get_libero_path
+PLUS = os.environ.get("STEER_BENCH") == "plus"     # LIBERO-Plus (perturbation families) instead of LIBERO / LIBERO-PRO
+if PLUS:
+    import sys
+    _P = Path(__file__).resolve().parents[2] / "sim" / "cap" / "third_party" / "LIBERO-plus"
+    sys.path.insert(0, str(_P / "shim"))
+    os.environ["LIBERO_CONFIG_PATH"] = os.path.expanduser("~/.libero_plus")
+    os.environ.setdefault("MAGICK_HOME", os.path.expanduser("~/.local/imagemagick"))   # Wand (sensor-noise family)
+    from libero.libero import benchmark
+    from libero.libero.envs import OffScreenRenderEnv
+    from libero.libero.utils import get_libero_path
+else:
+    from libero import benchmark
+    from libero.envs import OffScreenRenderEnv
+    from libero.utils import get_libero_path
 
 CHECKPOINT = "lerobot/smolvla_libero"
 MAX_STEPS = {"libero_spatial": 280, "libero_object": 280, "libero_goal": 300, "libero_10": 520, "libero_90": 400}
@@ -29,6 +40,7 @@ SIZE = 256
 
 
 def max_steps(suite: str) -> int:
+    suite = suite.removeprefix("plus_")
     base = next((k for k in sorted(MAX_STEPS, key=len, reverse=True) if suite == k or suite.startswith(k + "_")), None)
     return MAX_STEPS.get(base, 500)
 
@@ -58,7 +70,43 @@ class Task:
     init_states: np.ndarray | None = field(repr=False)
 
 
+_PLUS_SUFFIX = re.compile(r"_(?:language|view|light)_[^.]*|_(?:table|tb)_\d+")
+_PLUS_CUT = ("_language_", "_view_", "_light_", "_table_", "_tb_", "_add_", "_level", "_noise_")
+
+
+def plus_instruction(t) -> str:
+    """LIBERO-Plus registry language appends the variant tag for non-language families ("... on the plate table 15",
+    "... view 0 0 100 2 352 initstate 0"); keep the trained wording there, and the perturbed wording for language variants."""
+    if "_language_" in t.name:
+        return t.language
+    cut = min((t.name.find(c) for c in _PLUS_CUT if c in t.name), default=len(t.name))
+    from libero.libero.benchmark import grab_language_from_filename
+    return grab_language_from_filename(t.problem_folder, t.name[:cut] + ".bddl")
+
+
+def plus_init_states(t):
+    """As lerobot's LIBERO-Plus loader: layout variants (_add_, _level) under libero_newobj/, others from the base task."""
+    import torch as _torch
+    root, f = Path(get_libero_path("init_states")), Path(t.init_states_file)
+    try:
+        if "_add_" in f.name or "_level" in f.name:
+            return _torch.load(root / "libero_newobj" / t.problem_folder / f.name, weights_only=False).reshape(1, -1)
+        return _torch.load(root / t.problem_folder / (_PLUS_SUFFIX.sub("", f.stem) + f.suffix), weights_only=False)
+    except (FileNotFoundError, OSError):
+        return None
+
+
 def load_task(suite: str, task_id: int) -> Task:
+    if suite.startswith("plus_"):                 # plus_<suite>: task_id indexes the LIBERO-Plus registry (task order 0)
+        if not PLUS:
+            raise SystemExit("LIBERO-Plus suites need STEER_BENCH=plus")
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):          # the registry prints its task order
+            ts = benchmark.get_benchmark_dict()[suite.removeprefix("plus_")](0)
+        t = ts.get_task(task_id)
+        bddl = str(Path(get_libero_path("bddl_files")) / t.problem_folder / t.bddl_file)
+        return Task(suite, task_id, t.name, plus_instruction(t), bddl, plus_init_states(t))
     ts = benchmark.get_benchmark_dict()[suite]()
     t = ts.get_task(task_id)
     bddl = str(Path(get_libero_path("bddl_files")) / t.problem_folder / t.bddl_file)
