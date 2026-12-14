@@ -22,10 +22,13 @@ HERE = Path(__file__).resolve().parents[1]
 PY = str(HERE / ".venv" / "bin" / "python")
 
 
-def heldout(program: str, suite: str, task: int, extra: list[str]) -> dict:
+def heldout(program: str, suite: str, task, extra: list[str]) -> dict:
     name = "none" if program == "none" else Path(program).stem
     f = HERE / "outputs" / "programs" / name / f"{suite}__{task}" / "summary_heldout.json"
-    if not f.exists():
+    if not f.exists() and not str(task).isdigit():          # LIBERO-Plus family: held-out variants, one episode each
+        subprocess.run([PY, "scripts/run_family.py", "--program", program, "--suite", suite, "--family", str(task),
+                        "--heldout", *extra], cwd=HERE, check=True)
+    elif not f.exists():
         subprocess.run([PY, "scripts/run_program.py", "--program", program, "--suite", suite, "--task", str(task),
                         "--episodes", "20-49", "--heldout", *extra], cwd=HERE, check=True)
     return json.loads(f.read_text())
@@ -61,7 +64,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--program", required=True)
     p.add_argument("--suite", required=True)
-    p.add_argument("--task", type=int, required=True)
+    p.add_argument("--task", required=True, help="task id, or a LIBERO-Plus family name (camera, robot, ...)")
     p.add_argument("--n-action-steps", type=int)
     p.add_argument("--library-version", default="-", help="library version the program was written with")
     a = p.parse_args()

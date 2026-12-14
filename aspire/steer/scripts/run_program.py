@@ -87,6 +87,9 @@ def main() -> None:
     if os.environ.get("STEER_INTERNAL") == "1" and os.environ.get("STEER_EXTERNAL") == "1":
         raise SystemExit("--internal and --external exclude each other")
     eps = parse_episodes(a.episodes)
+    from steer.plus import is_heldout
+    if is_heldout(a.suite, a.task) and not a.heldout:
+        raise SystemExit(f"{a.suite} variant {a.task} is held out (outputs/plus/splits.json); use a dev variant")
     if max(eps) > DEV_MAX and not a.heldout:
         raise SystemExit(f"episodes above {DEV_MAX} are held out; use 0-{DEV_MAX}")
     module = None if a.program == "none" else load_program(a.program)
