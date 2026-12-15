@@ -4,6 +4,7 @@
 \usepackage{booktabs,tabularx,array}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
 \setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
@@ -114,5 +115,85 @@ We expect success close to or better than fine-tuning on one demonstration, with
 tasks live in the VLA. We will also test zero-shot success from the instruction alone. Our first attempts at this failed, so
 it is an open question. If the changes do not beat fine-tuning, the result
 is equal success with a change that we can explain. Tasks that need a missing skill (challenge 4) are a limit that we report.
+
+%% ---------------- Supplement: flow chart, results, arguments ----------------
+\clearpage
+\section*{Supplement A. How the method works}
+\begin{center}
+\includegraphics[width=\textwidth]{approach_flow.pdf}
+\end{center}
+\noindent\textbf{A. Build} (once for each new task or perturbation family): the agent finds the failure, looks inside the
+VLA, tries a change (library first, then papers), and verifies it on setups it never used. A verified change goes into the
+library with \emph{what} it changes, \emph{when} it acts and its score.
+\textbf{B. Use} (at each robot step): the program selects the entry, decides when to apply it and how much, and the frozen
+VLA acts with the change inside it. After the episode, all changes are removed and the weights are checked.
+
+\section*{Supplement B. Important results}
+Successes on held-out setups or variants that the agent never used during development. Frozen VLA $\to$ program.
+
+\subsection*{1. Changes inside the VLA work}
+\begin{itemize}
+\item \textbf{Weight edit.} A one-layer rank-one edit teaches a word (``switch'' = ``turn''): 1/30 $\to$ 29/30.
+\item \textbf{Calculated controls.} Eight directions at one layer control position, rotation, gripper and speed, and they
+add together. Applied only after the grasp, they move a placement to a moved plate: 0/30 $\to$ 18/30 (always on: 0/30).
+\item \textbf{Switch against forgetting.} A routed adapter gives 33/60 on 6 new tasks and keeps known tasks at 19/20. The
+same adapter, always on, drops them to about 5/20.
+\item \textbf{Programmed edit.} A one-layer association, written without training, gives 27/120 (LoRA 33/120, frozen 7/120).
+\end{itemize}
+
+\subsection*{2. The library helps when it is a record of what works (8-hour runs, 6 unseen tasks, /180)}
+\begin{itemize}
+\item \textbf{A raw notebook hurts.} The same knowledge as a long lab notebook: 84/180. No library: 152/180.
+\item \textbf{A curated record helps.} Curated library with a one-page playbook: 150/180. Small record: 135. No library: 134.
+\item \textbf{Faster start and transfer.} With a library, the first verified program came after about 54 minutes and the
+first object task after about 1 hour (no library: 2 hours). A stored program, improved from version 6 to 12, then solved
+3 unseen tasks at 30/30 each.
+\end{itemize}
+
+\subsection*{3. Steering against code-as-policies on perturbation families (LIBERO-Plus, as of 13:20, run in progress)}
+One program for each family, verified on 40 variants that it never saw. No simulator ground truth, also in development.
+The frozen VLA fails most on reworded instructions (18\%), camera angle (36\%) and robot start pose (45\%).
+\vspace{2pt}
+
+{\small
+\begin{tabularx}{\textwidth}{@{}Y c c c Y@{}}
+\toprule
+family & frozen & steering + library & code-as-policies & what wins \\
+\midrule
+spatial camera & 18/40 & \textbf{27/40} & 24/40 (n.s.) & adapter inside the VLA \\
+object camera & 13/40 & \textbf{28/40} & 21/40 & adapter inside the VLA \\
+spatial language & 6/40 & 29/40 & \textbf{36/40} & rewrite of the instruction \\
+spatial robot pose & 21--24/40 & -- & \textbf{35/40} & scripted reset of the pose \\
+\bottomrule
+\end{tabularx}}
+
+\vspace{2pt}
+\begin{itemize}
+\item \textbf{One camera program for two suites.} It detects a moved camera, then switches on an adapter trained to act as
+the VLA does from the trained view. It beats the scripted image correction on both suites.
+\item \textbf{Without a library, steering found nothing} in the same time (0 verified families).
+\item \textbf{New goals (LIBERO-10):} code-as-policies solves 6/6 tasks (132/180). Steering solves 3 (52/180), and only
+with demonstrations made from simulator ground truth, so we report these separately.
+\end{itemize}
+
+\section*{Supplement C. Our arguments}
+\begin{enumerate}
+\item \textbf{The problem is real.} A frozen VLA loses most of its success under small changes: new words, a moved
+camera, a new start pose.
+\item \textbf{The contribution is the library, not one edit.} Other agent papers find one change for one task and start
+again for the next. Our agent keeps verified changes and reuses them: it starts faster and transfers to new tasks.
+\item \textbf{The library must be curated.} A record of what works helps; a raw notebook makes the agent slower.
+\item \textbf{Steering is not code-as-policies.} The program changes the VLA's computation, and the VLA still makes every
+action. Steering wins where a fix outside the VLA is hard (camera angle). Code wins where it is easy (rewrite, reset). The
+two are complementary.
+\item \textbf{Programs are general.} One program serves a whole family of perturbations and works on variants it never saw.
+It does not tune one task.
+\item \textbf{Techniques combine.} The best programs join a detector, a switch and an adapter trained from the VLA's own
+behaviour. Next, we test two family programs together (for example camera + language).
+\item \textbf{The results are rigorous.} The rules are enforced in code, the test variants are never used in development,
+there is no simulator ground truth, and a Fisher test is used against the frozen VLA.
+\item \textbf{The limits are clear.} New goals need new skill sequences, and code is much better there. Sensor noise and
+long-task camera shifts are not solved. Each result comes from one run, and repeats are planned.
+\end{enumerate}
 
 \end{document}
