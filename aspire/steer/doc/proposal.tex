@@ -71,7 +71,7 @@ Fine-tuning (e.g.\ LoRA) & yes & no & no & no & no \\
 Code-as-policies & no & yes (code) & yes & partly & yes \\
 Activation steering of VLAs (Häon et al.; DiMaS; COAST) & yes & partly & partly & no & no \\
 Model editing (ROME), adapter generation (Text-to-LoRA)$^*$ & yes & partly & partly & partly & no \\
-Agent edits of a VLA (Guo et al.; Coelho \& Solowjow; Gong et al.) & yes & yes & partly & no & yes \\
+Agent edits of a VLA (Guo; Gong; Coelho \& Solowjow; Zhang et al.; Abbas \& Seraj) & yes & yes & partly & no & yes \\
 \textbf{This proposal} (aim) & yes & yes & yes & yes & yes \\
 \bottomrule
 \end{tabularx}}
@@ -79,7 +79,7 @@ Agent edits of a VLA (Guo et al.; Coelho \& Solowjow; Gong et al.) & yes & yes &
 \noindent{\footnotesize $^*$Shown on language models only, for facts and text tasks, not for robot skills.}
 
 \vspace{2pt}\noindent Steering of VLAs today changes the style of a movement, such as speed, or it needs many labelled
-rollouts for each task. Recent agents (Astra, Claude) edit $\pi_{0.5}$ for one task and start again for the next. No
+rollouts for each task. Recent agents (Astra, Claude) edit $\pi_{0.5}$ for one failure and start again for the next, including reworded instructions (Zhang et al.; Abbas \& Seraj). No
 method lets an agent find, combine and reuse task changes inside a VLA, verified on unseen setups.
 
 \section{Preliminary results}
@@ -218,7 +218,7 @@ argument & key result (held-out, frozen $\to$ program) & compared with \\
 The problem is real & frozen VLA on LIBERO-Plus: 18\% (new words), 36\% (moved camera), 45\% (new start pose) & 85\% under light changes \\
 Library, not one-off debugging & curated playbook 150/180; first object task after 1 h (no library: 2 h); one stored program solved 3 unseen tasks at 30/30 & no library 134--152/180; raw notebook 84/180 \\
 Library under the internal-only rule & 4 families verified (camera $\times$2, noise, language) & no library: 0 families in the same time \\
-Solid harness & rules in code, unseen test variants, no simulator ground truth, Fisher test, isolated arms, audits & one-task agent edits (Guo; Coelho \& Solowjow) \\
+Solid harness & rules in code, unseen test variants, no simulator ground truth, Fisher test, isolated arms, audits & one-task agent edits (Guo; Coelho \& Solowjow; Zhang; Abbas \& Seraj) \\
 Combination of methods & detector + switch + adapter: camera 13--18 $\to$ 28--30/40, noise 19 $\to$ 29/40; controls after the grasp 0 $\to$ 18/30 & same controls always on: 0/30 \\
 Advantage over fine-tuning & routed adapter keeps known tasks 19/20; 2,560-number edit 27/120; steered data 9/10 & always-on LoRA 5/20; LoRA 33/120; scripted data 2/10 \\
 Advantage over code-as-policies & camera 30 and 28/40, noise 29/40 & code 24 (n.s.), 21, 19/40 \\
