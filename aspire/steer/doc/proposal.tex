@@ -177,23 +177,34 @@ with demonstrations made from simulator ground truth, so we report these separat
 \end{itemize}
 
 \section*{Supplement C. Our arguments}
+Recent work lets an agent debug one VLA task at a time: it analyses the model and writes one edit (e.g.\ Guo et al., 2026,
+with an agent that edits $\pi_{0.5}$). Our claim is broader: a library, a solid harness and combined methods.
 \begin{enumerate}
-\item \textbf{The problem is real.} A frozen VLA loses most of its success under small changes: new words, a moved
-camera, a new start pose.
-\item \textbf{The contribution is the library, not one edit.} Other agent papers find one change for one task and start
-again for the next. Our agent keeps verified changes and reuses them: it starts faster and transfers to new tasks.
-\item \textbf{The library must be curated.} A record of what works helps; a raw notebook makes the agent slower.
-\item \textbf{Steering is not code-as-policies.} The program changes the VLA's computation, and the VLA still makes every
-action. Steering wins where a fix outside the VLA is hard (camera angle). Code wins where it is easy (rewrite, reset). The
-two are complementary.
-\item \textbf{Programs are general.} One program serves a whole family of perturbations and works on variants it never saw.
-It does not tune one task.
-\item \textbf{Techniques combine.} The best programs join a detector, a switch and an adapter trained from the VLA's own
-behaviour. Next, we test two family programs together (for example camera + language).
-\item \textbf{The results are rigorous.} The rules are enforced in code, the test variants are never used in development,
-there is no simulator ground truth, and a Fisher test is used against the frozen VLA.
-\item \textbf{The limits are clear.} New goals need new skill sequences, and code is much better there. Sensor noise and
-long-task camera shifts are not solved. Each result comes from one run, and repeats are planned.
+\item \textbf{The problem is real.} A frozen VLA loses most of its success under small changes: new words (18\%), a moved
+camera (36\%), a new start pose (45\%).
+\item \textbf{A library, not one-off debugging.} One-off debugging starts again for each task. Our agent keeps verified
+changes and reuses them: a faster start (first object task solved after about 1 hour, against 2 hours without a library)
+and transfer (one stored program solved 3 unseen tasks at 30/30). The library must be a curated record of what works: a raw notebook made the
+agent slower (84/180 against 152/180), a curated playbook made it the best arm (150/180). Under the internal-only rule, only
+the agent with the library verified any family program (2 families against 0).
+\item \textbf{A solid harness.} The rules are enforced in code (internal-only or external-only), test setups and variants are
+never used in development, no simulator ground truth is used, a Fisher test compares each program with the frozen VLA, the
+arms run in isolated copies, and we audit them afterwards. We apply all of these controls to every result.
+\item \textbf{Combination of methods.} The best programs join several techniques: a detector of the perturbation, a switch
+that acts only when needed, and an adapter trained from the VLA's own behaviour (camera family: 13--18/40 $\to$ 27--28/40).
+Calculated controls switched on after the grasp give 18/30 where the same controls always on give 0/30. Next, we test two
+family programs together (camera + language).
+\item \textbf{Advantage over fine-tuning.} The change is small and explainable, and it does not damage old skills: a routed
+adapter keeps known tasks at 19/20, where fine-tuning always on drops them to about 5/20. A programmed one-layer edit (2,560
+numbers, no training) gives 27/120, close to LoRA (about 150,000 numbers, 33/120). Data from steered successes teaches
+better than scripted data (9/10 against 2/10).
+\item \textbf{Advantage over code-as-policies.} The VLA keeps making every action, so its motor skills stay in use. Steering
+wins where a fix outside the VLA is hard: camera angle, 27--28/40 against 21--24/40 for a scripted image correction, with one
+program for two suites. Code wins where an outside fix is easy (a rewrite, a pose reset). The two are complementary.
+\item \textbf{Limits of generalization.} New goals need new skill sequences, and code is much better there (132/180 against
+52/180, and the steering results used simulator ground truth). Calculated controls reach only about 10 cm from the trained
+place. Sensor noise and camera shifts on long tasks are not solved. Zero-shot success from the instruction alone failed. Each
+result comes from one run, and repeats are planned. We report these limits as results.
 \end{enumerate}
 
 \end{document}
