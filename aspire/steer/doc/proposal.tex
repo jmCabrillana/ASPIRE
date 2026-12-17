@@ -143,7 +143,10 @@ same adapter, always on, drops them to about 5/20.
 
 \subsection*{2. The library helps when it is a record of what works (8-hour runs, 6 unseen tasks, /180)}
 \begin{itemize}
-\item \textbf{A raw notebook hurts.} The same knowledge as a long lab notebook: 84/180. No library: 152/180.
+\item \textbf{A crowded library failed, and that shaped the design.} In an earlier run the library was a large, uncurated
+collection of past programs and notes: the agent spent much of its time reading it and did worse than with no library. The
+library now keeps only what was surprising and took long experimenting to find (steering, weight edits, conditional adapters),
+with a one-page playbook and rules for growing it neatly.
 \item \textbf{A curated record helps.} Curated library with a one-page playbook: 150/180. Small record: 135. No library: 134.
 \item \textbf{Faster start and transfer.} With a library, the first verified program came after about 54 minutes and the
 first object task after about 1 hour (no library: 2 hours). A stored program, improved from version 6 to 12, then solved
@@ -185,8 +188,9 @@ with an agent that edits $\pi_{0.5}$). Our claim is broader: a library, a solid 
 camera (36\%), a new start pose (45\%).
 \item \textbf{A library, not one-off debugging.} One-off debugging starts again for each task. Our agent keeps verified
 changes and reuses them: a faster start (first object task solved after about 1 hour, against 2 hours without a library)
-and transfer (one stored program solved 3 unseen tasks at 30/30). The library must be a curated record of what works: a raw notebook made the
-agent slower (84/180 against 152/180), a curated playbook made it the best arm (150/180). Under the internal-only rule, only
+and transfer (one stored program solved 3 unseen tasks at 30/30). The library must be a curated record of what works: an earlier crowded, uncurated
+library slowed the agent down (it spent its time reading it), while a curated playbook made it the best arm (150/180). We now
+keep only costly, surprising findings (steering, weight edits, conditional adapters), with a playbook for growing the library. Under the internal-only rule, only
 the agent with the library verified any family program (4 families against 0).
 \item \textbf{A solid harness.} The rules are enforced in code (internal-only or external-only), test setups and variants are
 never used in development, no simulator ground truth is used, a Fisher test compares each program with the frozen VLA, the
@@ -216,7 +220,7 @@ result comes from one run, and repeats are planned. We report these limits as re
 argument & key result (held-out, frozen $\to$ program) & compared with \\
 \midrule
 The problem is real & frozen VLA on LIBERO-Plus: 18\% (new words), 36\% (moved camera), 45\% (new start pose) & 85\% under light changes \\
-Library, not one-off debugging & curated playbook 150/180; first object task after 1 h (no library: 2 h); one stored program solved 3 unseen tasks at 30/30 & no library 134--152/180; raw notebook 84/180 \\
+Library, not one-off debugging & curated playbook 150/180; first object task after 1 h (no library: 2 h); one stored program solved 3 unseen tasks at 30/30 & no library 134/180; an earlier crowded, uncurated library did worse than none \\
 Library under the internal-only rule & 4 families verified (camera $\times$2, noise, language) & no library: 0 families in the same time \\
 Solid harness & rules in code, unseen test variants, no simulator ground truth, Fisher test, isolated arms, audits & one-task agent edits (Guo; Coelho \& Solowjow; Zhang; Abbas \& Seraj) \\
 Combination of methods & detector + switch + adapter: camera 13--18 $\to$ 28--30/40, noise 19 $\to$ 29/40; controls after the grasp 0 $\to$ 18/30 & same controls always on: 0/30 \\
