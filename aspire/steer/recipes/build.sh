@@ -23,5 +23,5 @@ mkdir -p archive/notes/lab; find notes/lab -maxdepth 1 -type f ! -name "*.json" 
 for d in notes/lab/*/; do [ -d "$d" ] && mv "$d" archive/notes/lab/; done
 [ -f PLAYBOOK.md ] && mv PLAYBOOK.md archive/PLAYBOOK_s11.md
 [ -f LITERATURE.md ] && mv LITERATURE.md archive/
-mv README.md archive/README_s11.md; cp "$HERE/README_library.md" README.md; cp "$HERE/PLAYBOOK.md" PLAYBOOK.md; rm -rf recipes; cp -r "$HERE/recipes" recipes
+mv README.md archive/README_s11.md; cp "$HERE/README_library.md" README.md; cp "$HERE/PLAYBOOK.md" PLAYBOOK.md; rm -rf recipes; cp -r "$HERE/recipes" recipes; mkdir -p tools/compiler; cp "$HERE"/compiler/*.py tools/compiler/
 echo "built $DST"; du -sh "$DST"; find "$DST" -path "$DST/archive" -prune -o -type f -name "*.md" -print | wc -l

@@ -19,6 +19,7 @@ weights are restored after every episode (enforced).
 | many moved layouts, no task id | **R06** place-memory bank | 129/240 vs ~1 (re-verify internal-only) |
 | a new task from one demo, without forgetting | **R08** routed adapter, or **R09** task-path circuit | 33/60 vs 1, known tasks kept |
 | you need to move where/how it acts | **R03** eight closed-form action knobs | gain 0.86-1.10, unseen tasks |
+| a steering program works and you want it inside the weights | **R10** compile it into appended neurons (gate x error = P-controller) | 18/30 vs program 16, frozen 0 |
 | a steering program works only sometimes | **R05** self-distillation (1 success can suffice) | 16-19/30 from 1 success |
 | the robot starts in an unusual pose | no recipe: no internal teacher; see facts.md | self-training and 157 demos n.s. |
 
