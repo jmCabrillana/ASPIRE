@@ -1,0 +1,27 @@
+#!/bin/bash
+# Build the curated RECIPE library from the latest agent library (session 11 curated arm). Same folder layout, so programs keep
+# working; what is not a recipe (old programs, notebooks, task-specific variants, old knowledge notes) moves to archive/.
+#   recipes/build.sh [SRC] [DST]
+set -e
+HERE="$(cd "$(dirname "$0")" && pwd)"; STEER="$(dirname "$HERE")"
+SRC="${1:-$STEER/outputs/compare/s11/steer_curated/library}"
+DST="${2:-$STEER/outputs/libraries/recipes/library}"
+rm -rf "$DST"; mkdir -p "$DST"
+rsync -a --exclude __pycache__ "$SRC/" "$DST/"
+cd "$DST"; mkdir -p archive/programs archive/top archive/knowledge archive/notes
+# programs: keep only the recipe reference programs and what they load
+KEEP="plus_cam_pair2 plus_noise_pair plus_lang_kd3 dest_swap_kb kbdistil_swap2 place_bank8 place_bank7 place_bank lexedit_live
+      xs8_pg adapter adapter_pg adapter_ra carry_handback4 cf_reach"
+mv programs archive/programs/all; mkdir -p programs/candidates
+cp -r archive/programs/all/templates programs/
+for k in $KEEP; do cp "archive/programs/all/candidates/$k.py" programs/candidates/; done
+# top level: keep only the two adaptation entries that are recipes (R08, R09)
+for f in *.py; do case "$f" in adapt_routed.py|adapt_taskpath.py) ;; *) mv "$f" archive/top/;; esac; done
+# knowledge and notes: move the prose, keep the data files that steerlib/tools load
+mv knowledge/*.md archive/knowledge/; mv notes/*.md archive/notes/ 2>/dev/null || true
+mkdir -p archive/notes/lab; find notes/lab -maxdepth 1 -type f ! -name "*.json" -exec mv {} archive/notes/lab/ \;
+for d in notes/lab/*/; do [ -d "$d" ] && mv "$d" archive/notes/lab/; done
+[ -f PLAYBOOK.md ] && mv PLAYBOOK.md archive/PLAYBOOK_s11.md
+[ -f LITERATURE.md ] && mv LITERATURE.md archive/
+mv README.md archive/README_s11.md; cp "$HERE/README_library.md" README.md; cp "$HERE/PLAYBOOK.md" PLAYBOOK.md; rm -rf recipes; cp -r "$HERE/recipes" recipes
+echo "built $DST"; du -sh "$DST"; find "$DST" -path "$DST/archive" -prune -o -type f -name "*.md" -print | wc -l

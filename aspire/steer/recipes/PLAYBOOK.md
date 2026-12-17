@@ -1,0 +1,37 @@
+# PLAYBOOK: start here (one page)
+
+This library keeps only REUSABLE discoveries about steering and weight-programming this VLA (smolvla_libero): each one was
+verified held-out and was costly or surprising to find. Read the matching recipe card in `recipes/`, adapt its reference code,
+verify. `recipes/facts.md` says how the network works; `recipes/negatives.md` says what not to retry. Everything else (old
+programs, notebooks, task-specific variants) is in `archive/`: open it only to trace the history of a card.
+
+Rule: programs may change weights, activations and routing only. The instruction and images reach the VLA unchanged, and the
+weights are restored after every episode (enforced).
+
+## Symptom -> recipe
+
+| the frozen VLA fails because... | try first | evidence (held-out vs frozen) |
+|---|---|---|
+| the camera moved / image noisy or blurred | **R01** paired-view distillation + image gate | 30/40 vs 18, 28 vs 13, noise 29 vs 19 |
+| the instruction is reworded | **R02** language KD adapter, gated on unseen bigrams | 29/40 vs 6 |
+| one unknown word | **R07** rank-one word edit (closed form, 1 s) | 29/30 vs 1 |
+| the target object moved (one layout) | **R04** gated knob controller + feedback, then **R05** distil it | 18/30 -> 28/30 vs 0 |
+| many moved layouts, no task id | **R06** place-memory bank | 129/240 vs ~1 (re-verify internal-only) |
+| a new task from one demo, without forgetting | **R08** routed adapter, or **R09** task-path circuit | 33/60 vs 1, known tasks kept |
+| you need to move where/how it acts | **R03** eight closed-form action knobs | gain 0.86-1.10, unseen tasks |
+| a steering program works only sometimes | **R05** self-distillation (1 success can suffice) | 16-19/30 from 1 success |
+| the robot starts in an unusual pose | no recipe: no internal teacher; see facts.md | self-training and 157 demos n.s. |
+
+## Composition rules (each found the hard way)
+1. A gate must match what the entry encodes. A transport lever must be gated on holding (always on: 0/30). A layout adapter on
+   its own task must stay on. A foreign place memory must switch on only after the grasp.
+2. Knobs (R03) add to adapters. Two adapters encoding the SAME correction must not be summed (overshoot).
+3. Image and language adapters combine (R01 + R02 on reworded + moved-camera variants: 10 vs 3).
+4. First ask whether an internal teacher exists (an input under which the frozen VLA already succeeds). If none does, cheap edits
+   will not work: say so instead of searching for hours.
+
+## Adding to the library (end of every session)
+- A new entry needs held-out verification AND one of: reusable beyond its task, or a surprising mechanism that took real
+  investigation. A task-specific variant of an existing card goes INTO that card (one line), not as a new file.
+- Record the cost to discover (lab minutes, sim episodes) and the negatives, so the next session skips them.
+- Keep at most ~12 cards; merge or archive before adding.
