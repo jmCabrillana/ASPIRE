@@ -1,4 +1,4 @@
-# Two modes: repair first, discover only when it is worth it
+# Two modes: repair reuses the playbook, discovery extends it
 
 Start every new failure with the check, then pick a mode. Write the mode, and every switch with its reason, in the journal.
 
@@ -30,11 +30,25 @@ frozen VLA already succeeds? If not, is there a short movement to a state where 
   still well below T. Then say what is missing and switch to discovery mode if time allows. Do not tune variants within noise.
 
 ## Discovery mode: find what no card covers
-- Enter when repair is blocked while T is well above F, or when the operator asks for it.
-- Goal: a mechanism, then an intervention. Read activations deeply: locate (patching, probes), test the cause (swap, ablate,
-  push), and only then build (edit, gate, adapter, circuit). Hard attempts are welcome.
+**Purpose: enrich the playbook with new techniques that make later repairs fast.** The score on the task at hand is the evidence, not the goal.
+- Enter when the operator asks for it (the usual way, with its own time budget), or when repair is blocked while T is well above F.
+- **Read first, build second.** Start from the network's own activations, not from a controller. Hard and unusual analysis is welcome:
+  - structure: Fourier / DCT over action tokens, flow steps or image patches; dynamic modes (Koopman); curved manifolds; Jacobian singular
+    vectors; sparse or shared decompositions; attention graphs; switches among neurons and heads;
+  - the VLA's own language space: decode hidden states into words; large sets of contexts (manner, state, relation, narration, other
+    languages, odd tokens); context active only at some layers, tokens or phases, or added as memory beside the instruction.
+- **Prove the structure before using it**: it beats a null of the same size, predicts recordings held back, and an edit changes the action chunk
+  as predicted while its control fails. A quantity that can be read is not yet a lever: linear probes read the grasp point well and did not steer it.
+- Text used internally is also run as a plain prompt; if that does as well, call it a prompt rewrite.
 - One written hypothesis per experiment, with the result that would refute it. After 3 refuted in a row, change the approach.
-- Output: a recipe card if it passes the admission rule (PLAYBOOK.md), otherwise one line in `recipes/negatives.md`.
+- Untested leads from recent papers: `IDEAS_FROM_PAPERS.md`.
+- Known levers (R03 knobs, servos, word swap, guidance, scene shift) are baselines here.
+- Output: a recipe card if it passes the admission rule (PLAYBOOK.md), with symptom, how to recognise it, how to apply it in under 30 minutes,
+  control and limits; otherwise one line in `recipes/negatives.md`. Its reuse by repair mode is the real test of a card.
+
+**Discoveries made during repair.** They happen and are welcome (R11 came from one). Do not hunt for them there: finish the fix first, then write the surprise in the
+journal in one line (what, evidence, cheapest test). If it needs no more than ~15 minutes to check with a control, do it and write a card; if more,
+leave it as a lead for a discovery run.
 
 ## Stop rule
 Stop only when BOTH fail: no input at the same state makes the frozen VLA succeed, AND the reachability test fails. "The library has

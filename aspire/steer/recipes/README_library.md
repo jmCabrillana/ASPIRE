@@ -5,7 +5,7 @@ Read `PLAYBOOK.md` first (symptom -> recipe card). Then:
 | path | what |
 |---|---|
 | `MODES.md` | repairability check, repair mode, discovery mode, stop rule |
-| `recipes/R01..R14` | the reusable discoveries: symptom, why it works, cost to find, how to apply, reference code, evidence, limits |
+| `recipes/R01..R20` | the reusable discoveries: symptom, why it works, cost to find, how to apply, reference code, evidence, limits |
 | `recipes/facts.md`, `recipes/negatives.md` | how the network works; what not to retry |
 | `steerlib/` | reusable Python (indexed in `steerlib/README.md`) |
 | `tools/` | training and data tools (`kd_train.py`, `replay_prog.py`, `distil.py`, ...) |

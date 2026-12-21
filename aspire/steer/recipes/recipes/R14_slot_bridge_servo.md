@@ -41,3 +41,5 @@ driven by the servo: the VLA supplies the motor code, not the knowledge of where
 
 **Operator check (2026-12-21).** Repeat 26/30; no word edit 0/30; opposite servo sign 0/30. The carry path is set by a controller and
 realised through activations; the program is written for "bottle" + plate.
+**Release check (2026-12-21), 80 more steps after the first success.** First success 25/30, still true at the end 20/30, bottle released on the plate 17/30. The benchmark counts
+a bottle held on the plate: quote 17/30 for "placed and released".

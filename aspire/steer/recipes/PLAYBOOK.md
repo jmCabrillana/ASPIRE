@@ -26,7 +26,13 @@ weights are restored after every episode (enforced).
 | the robot starts in an unusual pose | **R11** homing adapter: distil 'go back to the trained pose', then switch off | 36/40 vs 23; second start 38 vs 18 (goal suite) |
 | asked for another object than the scene's trained one | **R12** steer the reach to the object found in the cameras | 29/30 vs 0; repeat 30/30; 4 other objects partly |
 | the object to pick has moved | **R13** set the reach from where the wrist camera should see it | 25/30 vs 0; repeat 24/30 |
-| a new pairing of known skills (object x destination) | **R14** read the destination word as a trained partner until the lift, then servo | 26/30 vs 0; repeat 26/30 |
+| a new pairing of known skills (object x destination) | **R14** read the destination word as a trained partner until the lift, then servo | 26/30 vs 0; repeat 26/30, but released only 17/30 |
+| right direction but stops short: a new wording read as a weak version of a trained one | **R15** amplify the words (guidance); to undo a turn, also mirror that channel | 30/30 vs 7; real undo 27/30 vs 0 |
+| does the trained neighbour instead (next drawer, next slot) | **R16** let it plan under ~10 internally shifted scenes, keep the plan nearest the wanted path | 30/30 vs 1; repeat 27/30; one task |
+| any known object, anywhere on the floor scene | **R17** general reach (try it before R12/R13) | 50/50 on unseen tasks; object_swap 100/100 vs 0/100 |
+| two steps in a row, or extra words confuse it | **R18** mix the VLA's own predictions with parts of its input hidden | 26/30 vs 0; repeat 24/30, all released |
+| the hand closes BETWEEN two places: picture and sentence recall different ones | **R19** diagnose with a scenes x instructions grid, then mute the picture vote and double the sentence vote, early replans only | 24/30 vs 0; repeat 27/30; no transfer (5/90 vs 7/90) |
+| known object and place, never together; you want to move the hand without stored vectors | **R20** mix the plans of 8 trained sentences, weights re-solved every 10 steps; plan clock to let go | 29/30 vs 0, but 22/30 stay on the rack; one task |
 
 ## Composition rules (each found the hard way)
 1. A gate must match what the entry encodes. A transport lever must be gated on holding (always on: 0/30). A layout adapter on
