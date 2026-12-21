@@ -14,5 +14,6 @@
   - holding, hand x/y and "over the plate": yes;
   - plate position, hand-to-plate vector: no.
 - **Internal teacher rule (operator, s11 limit study).** Data-free repairs work when the frozen VLA already acts correctly under
-  another accessible input (clean view, trained wording); they then give ~2x targeted edits. Without one (robot start pose),
-  neither self-training nor up to 157 human demos helps significantly with a LoRA. Do not spend hours there without new data.
+  another accessible input (clean view, trained wording); they then give ~2x targeted edits. Corrected 2026-12-20:
+  the teacher may also be a STATE the robot can move back to. Robot start pose looked teacherless (self-training and 157 human demos
+  with a LoRA: n.s.), but 'servo home, then frozen VLA' succeeds 22/24 on dev and its homing distils into an adapter (R11).

@@ -2,7 +2,7 @@
 
 **Camera, noise and robot pose**
 - Synthetic-only view KD (`plus_cam_kd`), self-distilled camera successes (`plus_cam_sd`), attention damping: no lift.
-- Robot start pose:
+- Robot start pose (these attempts failed; R11 works, because it teaches only the way back, not the whole task):
   - self-distilled own successes: 20/40 vs 24/40;
   - operator: 157 human demos with a LoRA give 33 vs 26/60, n.s.
 

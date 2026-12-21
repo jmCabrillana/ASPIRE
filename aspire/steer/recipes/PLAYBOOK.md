@@ -8,6 +8,8 @@ programs, notebooks, task-specific variants) is in `archive/`: open it only to t
 Rule: programs may change weights, activations and routing only. The instruction and images reach the VLA unchanged, and the
 weights are restored after every episode (enforced).
 
+**First read `MODES.md`**: run the repairability check, then choose repair mode, discovery mode, or stop.
+
 ## Symptom -> recipe
 
 | the frozen VLA fails because... | try first | evidence (held-out vs frozen) |
@@ -21,15 +23,18 @@ weights are restored after every episode (enforced).
 | you need to move where/how it acts | **R03** eight closed-form action knobs | gain 0.86-1.10, unseen tasks |
 | a steering program works and you want it inside the weights | **R10** compile it into appended neurons (gate x error = P-controller) | 18/30 vs program 16, frozen 0 |
 | a steering program works only sometimes | **R05** self-distillation (1 success can suffice) | 16-19/30 from 1 success |
-| the robot starts in an unusual pose | no recipe: no internal teacher; see facts.md | self-training and 157 demos n.s. |
+| the robot starts in an unusual pose | **R11** homing adapter: distil 'go back to the trained pose', then switch off | 36/40 vs 23; second start 38 vs 18 (goal suite) |
+| asked for another object than the scene's trained one | **R12** steer the reach to the object found in the cameras | 29/30 vs 0; repeat 30/30; 4 other objects partly |
+| the object to pick has moved | **R13** set the reach from where the wrist camera should see it | 25/30 vs 0; repeat 24/30 |
+| a new pairing of known skills (object x destination) | **R14** read the destination word as a trained partner until the lift, then servo | 26/30 vs 0; repeat 26/30 |
 
 ## Composition rules (each found the hard way)
 1. A gate must match what the entry encodes. A transport lever must be gated on holding (always on: 0/30). A layout adapter on
    its own task must stay on. A foreign place memory must switch on only after the grasp.
 2. Knobs (R03) add to adapters. Two adapters encoding the SAME correction must not be summed (overshoot).
 3. Image and language adapters combine (R01 + R02 on reworded + moved-camera variants: 10 vs 3).
-4. First ask whether an internal teacher exists (an input under which the frozen VLA already succeeds). If none does, cheap edits
-   will not work: say so instead of searching for hours.
+4. First ask whether an internal teacher exists: an input, or a short corrective movement, after which the frozen VLA already succeeds.
+   Stop only if neither does (MODES.md).
 
 ## Adding to the library (end of every session)
 - A new entry needs held-out verification AND one of: reusable beyond its task, or a surprising mechanism that took real
