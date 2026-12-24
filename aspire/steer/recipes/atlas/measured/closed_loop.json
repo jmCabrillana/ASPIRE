@@ -1,0 +1,4 @@
+{"status": "closed-loop",
+ "summary": "final-test actuator (x10,y10,z10 sets, 16 neurons each, push clipped at 6 RMS) inside atlas_reach.py on libero_object_swap/5 dev eps 6-15: 10/10; same program with actuator off 0/10, wrong sign 0/5, shuffled units (same layers, same push) 0/5; frozen 0/6 (eps 0-5)",
+ "program": "library/programs/candidates/atlas_reach.py",
+ "runs": {"atlas_reach": "10/10 eps 6-15", "actuator_off": "0/10 eps 6-15", "wrong_sign": "0/5 eps 6-10", "shuffled_units": "0/5 eps 6-10", "frozen": "0/6 eps 0-5"}}

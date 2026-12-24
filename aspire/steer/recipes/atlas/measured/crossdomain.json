@@ -1,0 +1,58 @@
+[
+ {
+  "id": "write.inrange.x.k4",
+  "gain_spatial": 0.829,
+  "gain_floor": 0.829,
+  "crosstalk_floor": 0.388,
+  "random_max_floor": 0.058,
+  "n_obs": 84
+ },
+ {
+  "id": "write.inrange.y.k4",
+  "gain_spatial": 0.919,
+  "gain_floor": 0.896,
+  "crosstalk_floor": 0.518,
+  "random_max_floor": 0.042,
+  "n_obs": 84
+ },
+ {
+  "id": "write.inrange.z.k4",
+  "gain_spatial": 0.91,
+  "gain_floor": 1.1,
+  "crosstalk_floor": 0.268,
+  "random_max_floor": 0.014,
+  "n_obs": 84
+ },
+ {
+  "id": "write.inrange.rz.k8",
+  "gain_spatial": 0.906,
+  "gain_floor": 1.013,
+  "crosstalk_floor": 0.033,
+  "random_max_floor": 0.04,
+  "n_obs": 84
+ },
+ {
+  "id": "write.inrange.ry.k8",
+  "gain_spatial": 0.736,
+  "gain_floor": 0.739,
+  "crosstalk_floor": 0.088,
+  "random_max_floor": 0.03,
+  "n_obs": 84
+ },
+ {
+  "id": "write.inrange.speed.k4",
+  "gain_spatial": 1.008,
+  "gain_floor": 0.238,
+  "crosstalk_floor": 0.434,
+  "random_max_floor": 0.058,
+  "n_obs": 84
+ },
+ {
+  "id": "write.inrange.rx.k8",
+  "gain_spatial": 0.464,
+  "gain_floor": 0.396,
+  "crosstalk_floor": 0.12,
+  "random_max_floor": 0.01,
+  "n_obs": 84
+ }
+]

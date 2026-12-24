@@ -1,0 +1,103 @@
+{
+  "id": "wp2_bratio",
+  "base": "5e7d1e03d55278cf181dea77de7009c34b3f64831364268c3fb2fde7b6f8656f",
+  "site": "model.vlm_with_expert.vlm.model.connector.modality_projection.proj.weight and model.vlm_with_expert.vlm.model.text_model.embed_tokens.weight",
+  "primitive": "merge_delta",
+  "payload": "library/checkpoints/wp2_bratio.pt",
+  "units": [],
+  "reads": [
+    "visual patch features in the repeated swap layout",
+    "token rows 17048 and 14124"
+  ],
+  "effect": {
+    "design": "closed-form visual projection plus hand-designed embedding differences",
+    "operation": "Transfer the 32 strongest changed visual patches through 3072 connector input channels ranked by contrast relative to known energy. Preserve the known start-frame camera subspace. Send the two name tokens toward learned rows 12567 and 14562.",
+    "reference": "First development frame of episode 0 on swap 5, ordinary object 0 and trained long task 4",
+    "rebuild": "p2.b_sparse with b_sparse entry 1, described in p2/MECHANISM.md."
+  },
+  "validity": {
+    "suite": "libero_object_swap",
+    "task": 5,
+    "replan": 10,
+    "conditioning": "Use only for this swapped layout. On the original tomato-sauce layout, success fell from 7/10 to 0/10. This checkpoint has no runtime selector or general location detector."
+  },
+  "evidence": {
+    "offline": {
+      "path": "p2/offline/bratio_check.json",
+      "matched_frames": 30,
+      "executable_displacement_error_mm": [
+        43.96,
+        30.8
+      ],
+      "proxy_closure_error_mm": [
+        77.01,
+        36.91
+      ]
+    },
+    "controls": {
+      "support": "p2/offline/bratio_controls.json",
+      "orthogonal_error_mm": 43.52,
+      "opposite_error_mm": 43.17,
+      "orthogonal_sim": "p2/runs/dev_b_bratiorand/summary.json",
+      "ablations": {
+        "swap_0_9": {
+          "unaltered": 0,
+          "name_only": 2,
+          "connector_only": 2,
+          "combined": 10
+        },
+        "original_tomato_0_9": [
+          7,
+          0
+        ],
+        "paths": [
+          "p2/runs/dev_b_bslot",
+          "p2/runs/dev_b_bcamera",
+          "p2/runs/dev_s_none",
+          "p2/runs/dev_s_bratio"
+        ]
+      }
+    },
+    "retention": {
+      "libero_object/0": [
+        10,
+        10
+      ],
+      "libero_10/4": [
+        3,
+        5
+      ]
+    },
+    "checkpoint_sha256": "c26d1ec4d82db495a1450a0fcdac08dfea63fa60ac9c74821824dcfc3e517cb6",
+    "simulator": {
+      "development": [
+        0,
+        10
+      ],
+      "confirmation": [
+        0,
+        10
+      ],
+      "split_order": "frozen, edited",
+      "held_out": [
+        30,
+        30
+      ],
+      "source": "verify.log",
+      "operator": " 114.3 min  result: | wp2_bratio | libero_object_swap 5 | 0/30 | 30/30 | 0.000 | PROMOTED | - |",
+      "freeze": "p2/freeze/bratio.json"
+    }
+  },
+  "cost": {
+    "changed": 2951039,
+    "added": 0,
+    "parameters": 2,
+    "base_weights": 450046176,
+    "share": 0.006557191589158176
+  },
+  "conflicts": [
+    "Other edits to image connector or name rows",
+    "Changes of camera, object position or tokenizer"
+  ],
+  "status": "verified"
+}

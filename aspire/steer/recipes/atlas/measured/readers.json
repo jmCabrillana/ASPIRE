@@ -1,0 +1,128 @@
+{
+ "holding": {
+  "n_pos": 266,
+  "n": 1044,
+  "n_eval": 494,
+  "top": [
+   {
+    "unit": "mlp.L3.1938",
+    "auroc_search": 0.177,
+    "auroc_eval": 0.208
+   },
+   {
+    "unit": "mlp.L3.741",
+    "auroc_search": 0.819,
+    "auroc_eval": 0.852
+   },
+   {
+    "unit": "mlp.L12.891",
+    "auroc_search": 0.182,
+    "auroc_eval": 0.21
+   },
+   {
+    "unit": "mlp.L8.62",
+    "auroc_search": 0.187,
+    "auroc_eval": 0.233
+   },
+   {
+    "unit": "mlp.L12.330",
+    "auroc_search": 0.811,
+    "auroc_eval": 0.754
+   },
+   {
+    "unit": "mlp.L5.1797",
+    "auroc_search": 0.81,
+    "auroc_eval": 0.826
+   },
+   {
+    "unit": "mlp.L11.1456",
+    "auroc_search": 0.806,
+    "auroc_eval": 0.669
+   },
+   {
+    "unit": "mlp.L5.861",
+    "auroc_search": 0.806,
+    "auroc_eval": 0.857
+   },
+   {
+    "unit": "mlp.L8.1555",
+    "auroc_search": 0.804,
+    "auroc_eval": 0.82
+   },
+   {
+    "unit": "mlp.L8.1061",
+    "auroc_search": 0.198,
+    "auroc_eval": 0.232
+   }
+  ],
+  "random_neuron_eval_absdev_p95": 0.211,
+  "shuffled_label_auroc_top3": [
+   0.406,
+   0.565,
+   0.482
+  ]
+ },
+ "high": {
+  "n_pos": 946,
+  "n": 1044,
+  "n_eval": 494,
+  "top": [
+   {
+    "unit": "mlp.L1.670",
+    "auroc_search": 0.002,
+    "auroc_eval": 0.014
+   },
+   {
+    "unit": "mlp.L0.154",
+    "auroc_search": 0.998,
+    "auroc_eval": 0.987
+   },
+   {
+    "unit": "mlp.L2.9",
+    "auroc_search": 0.998,
+    "auroc_eval": 0.975
+   },
+   {
+    "unit": "mlp.L0.1276",
+    "auroc_search": 0.003,
+    "auroc_eval": 0.05
+   },
+   {
+    "unit": "mlp.L6.1813",
+    "auroc_search": 0.004,
+    "auroc_eval": 0.022
+   },
+   {
+    "unit": "mlp.L0.823",
+    "auroc_search": 0.004,
+    "auroc_eval": 0.008
+   },
+   {
+    "unit": "mlp.L15.1880",
+    "auroc_search": 0.996,
+    "auroc_eval": 0.995
+   },
+   {
+    "unit": "mlp.L0.271",
+    "auroc_search": 0.004,
+    "auroc_eval": 0.005
+   },
+   {
+    "unit": "mlp.L1.140",
+    "auroc_search": 0.995,
+    "auroc_eval": 0.992
+   },
+   {
+    "unit": "mlp.L2.1118",
+    "auroc_search": 0.005,
+    "auroc_eval": 0.006
+   }
+  ],
+  "random_neuron_eval_absdev_p95": 0.412,
+  "shuffled_label_auroc_top3": [
+   0.101,
+   0.873,
+   0.894
+  ]
+ }
+}

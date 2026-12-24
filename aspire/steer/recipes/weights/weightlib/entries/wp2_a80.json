@@ -1,0 +1,83 @@
+{
+  "id": "wp2_a80",
+  "base": "5e7d1e03d55278cf181dea77de7009c34b3f64831364268c3fb2fde7b6f8656f",
+  "site": "model.vlm_with_expert.lm_expert.layers.{3,7,11,15}.self_attn.k_proj.weight",
+  "primitive": "merge_delta",
+  "payload": "library/checkpoints/wp2_a80.pt",
+  "units": [],
+  "reads": [
+    "rotated VLM prefix keys",
+    "short-wording token positions relative to trained wording"
+  ],
+  "effect": {
+    "design": "closed-form",
+    "operation": "Sum rank-one key phase corrections at gain 0.8 in the leading eight rotary frequency pairs per KV group. Project the read side off two reference prompts.",
+    "reference": "libero_10_lan 4, development episode 0 replan 12, same input under three instructions",
+    "prediction": "carry the first mug farther left and transition to the second mug",
+    "rebuild": "p2.phase_make with a_multi entry 0. See p2/MECHANISM.md."
+  },
+  "validity": {
+    "suite": "libero_10_lan",
+    "task": 4,
+    "replan": 10,
+    "conditioning": "Always active. Orthogonality on the reference frame does not ensure retention elsewhere."
+  },
+  "evidence": {
+    "offline": {
+      "path": "p2/offline/a80_check.json",
+      "matched_frames": 32,
+      "e42_frozen": 0.59148,
+      "e42_edited": 0.12037,
+      "executable_displacement_error_mm": [
+        10.06533,
+        5.50056
+      ]
+    },
+    "controls": {
+      "support": "p2/offline/a80_controls.json",
+      "orthogonal_e42": 0.61559,
+      "opposite_e42": 1.11434,
+      "orthogonal_sim": "p2/runs/dev_a_a80rand/summary.json"
+    },
+    "retention": {
+      "libero_object/0": [
+        10,
+        10
+      ],
+      "libero_10/4": [
+        3,
+        5
+      ]
+    },
+    "checkpoint_sha256": "55096d24d16058d333cdc920a99971ce2b870885f774b4d5fce0bb2dafcb9e94",
+    "simulator": {
+      "development": [
+        0,
+        8
+      ],
+      "confirmation": [
+        0,
+        5
+      ],
+      "split_order": "frozen, edited",
+      "held_out": [
+        10,
+        30
+      ],
+      "source": "verify.log",
+      "operator": "  96.1 min  result: | wp2_a80 | libero_10_lan 4 | 0/30 | 10/30 | 0.000 | PROMOTED | - |",
+      "freeze": "p2/freeze/a80.json"
+    }
+  },
+  "cost": {
+    "changed": 409600,
+    "added": 0,
+    "parameters": 4,
+    "base_weights": 450046176,
+    "share": 0.000910128830869124
+  },
+  "conflicts": [
+    "Other edits to expert cross-attention keys, RoPE convention, prompt tokenization, prefix packing"
+  ],
+  "status": "verified"
+}

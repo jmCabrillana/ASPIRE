@@ -1,0 +1,122 @@
+[
+ {
+  "id": "edit.word_swap.VLM_L1",
+  "kind": "edit (rank-k MLP)",
+  "site": "VLM layer 1 MLP, the new word's token",
+  "does": "maps a new word's key to a known word's value: 'place' read as 'put'",
+  "gain": "29/30 vs 1 (held-out)",
+  "file": "edits/place_put_from_goal9.pt and siblings; edits/facts.json",
+  "source": "R07",
+  "status": "recorded"
+ },
+ {
+  "id": "read.hand_xy.expert_L4",
+  "kind": "read (linear rows)",
+  "site": "expert layer 4 MLP input",
+  "does": "hand x/y position to ~1 cm; 'holding'; 'over the plate'",
+  "gain": "readout error ~1 cm (held-out layouts)",
+  "file": "outputs/compare/s11/ops/compile/readers_L4.pt",
+  "source": "R10, facts",
+  "status": "recorded"
+ },
+ {
+  "id": "read.plate_position",
+  "kind": "read (negative)",
+  "site": "expert MLP inputs",
+  "does": "plate position / hand-to-plate vector are NOT linearly readable",
+  "gain": "-",
+  "file": "-",
+  "source": "facts, negatives",
+  "status": "recorded"
+ },
+ {
+  "id": "circuit.p_controller.expert_L4",
+  "kind": "appended neurons (6 SwiGLU units)",
+  "site": "expert layer 4 MLP, units 2048-2053 (appended)",
+  "does": "lever ramp(gate.x)*P@delta + feedback ramp(gate_fb.x)*K*(goal-read.x): a P-controller",
+  "gain": "18/30 vs program 16, frozen 0",
+  "file": "tools/compiler/compiled_kb.py",
+  "source": "R10",
+  "status": "recorded"
+ },
+ {
+  "id": "heads.proprio_anchor",
+  "kind": "KV heads",
+  "site": "expert L1 KV group 3; L3 groups 1 and 3 (proprio token)",
+  "does": "anchor the descent near the memorised point; re-anchoring bends the carry 6-10 cm, then saturates",
+  "gain": "0/10 as a repair (anchor, not a failure feature)",
+  "file": "edits/proprio_xy_P.pt",
+  "source": "facts, negatives",
+  "status": "recorded"
+ },
+ {
+  "id": "vote.place.picture_and_sentence",
+  "kind": "attention contributions",
+  "site": "expert cross-attention, odd layers; agentview segment vs instruction+state segment; DCT modes 0-2 over the 50 action tokens (L13 carries .99)",
+  "does": "place = picture memory + sentence memory (additive, interaction 2%)",
+  "gain": "picture x0, sentence x2: 27/30 vs 0; no transfer",
+  "file": "directions/votemix_mu_spatial.npy (rebuild: tools/votemix_build_mu.py)",
+  "source": "R19",
+  "status": "recorded"
+ },
+ {
+  "id": "slot.destination_word",
+  "kind": "cross-attention read",
+  "site": "expert cross-attention (odd layers) to the instruction's destination word; self-attention layers: no effect",
+  "does": "reading word X as a trained partner sends the reach there (7/7, 2.6 cm)",
+  "gain": "with servo 26/30 vs 0",
+  "file": "steerlib/bridge.py",
+  "source": "R14",
+  "status": "recorded"
+ },
+ {
+  "id": "flow.late_steps",
+  "kind": "timing",
+  "site": "flow steps 6-10 of 10",
+  "does": "the destination is decided in the last 3-5 flow steps (KV swap 94%, knob 83-96%)",
+  "gain": "-",
+  "file": "-",
+  "source": "facts",
+  "status": "recorded"
+ },
+ {
+  "id": "read.destination.expert_L11",
+  "kind": "cross-attention read",
+  "site": "expert L11 cross-attention to the instruction KV (among the largest)",
+  "does": "re-reads the destination from the instruction; not stored in the expert MLP (patching L0/L4/L8 MLP: 0%)",
+  "gain": "-",
+  "file": "-",
+  "source": "facts",
+  "status": "recorded"
+ },
+ {
+  "id": "clock.positions",
+  "kind": "position-id shift",
+  "site": "action-token position ids, flow steps 5-9, +35",
+  "does": "executes the plan's later part: the hand opens (release)",
+  "gain": "clock off: 6/10 vs 9/10 (dev)",
+  "file": "steerlib/compass.py",
+  "source": "R20",
+  "status": "recorded"
+ },
+ {
+  "id": "knob.clock.L0",
+  "kind": "write (direction)",
+  "site": "expert layer 0 MLP output",
+  "does": "features x, y, z, clock (E48)",
+  "gain": "not re-measured",
+  "file": "directions/clock_L0.pt",
+  "source": "E48",
+  "status": "recorded"
+ },
+ {
+  "id": "key.route.VLM_L2",
+  "kind": "read (key)",
+  "site": "VLM layer 2, language + agentview tokens",
+  "does": "task key used to switch adapters on only for their own task",
+  "gain": "33/60 vs 1, old tasks kept",
+  "file": "adapters/bank_keys*.pt, adapt_routed.py",
+  "source": "R08",
+  "status": "recorded"
+ }
+]

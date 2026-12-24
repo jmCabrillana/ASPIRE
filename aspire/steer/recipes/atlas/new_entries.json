@@ -1,0 +1,1251 @@
+[
+ {
+  "id": "write.inrange.x.k4",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L12.1493, mlp.L14.836, mlp.L12.1093, mlp.L15.437 (layers [12, 14, 15]); additive on down_proj input, all 50 action tokens, all 10 flow steps",
+  "does": "moves the chunk endpoint in x (3 cm per gain 1) holding the other 7 features",
+  "gain": "0.829 command units (e42 feature x), cross-talk max 0.083",
+  "file": "atlas/measured/inrange_B4_mlp-head.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L12.1493",
+   "mlp.L14.836",
+   "mlp.L12.1093",
+   "mlp.L15.437"
+  ],
+  "coef": [
+   1.0,
+   -1.0,
+   -1.0,
+   -1.0
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   5.0,
+   5.8,
+   4.4,
+   5.5
+  ],
+  "crosstalk": {
+   "x": 0.829,
+   "y": 0.04,
+   "z": 0.083,
+   "rx": 0.028,
+   "ry": -0.023,
+   "rz": 0.011,
+   "grip": -0.012,
+   "speed": -0.015
+  },
+  "controls": {
+   "random_same_size_push_max": 0.043,
+   "ratio_vs_random": 19.3,
+   "flip_sign": -0.844,
+   "shuffled_units": 0.064,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 81,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp,head 4,8",
+  "transfer_floor_scene": {
+   "gain_spatial": 0.829,
+   "gain_floor": 0.829,
+   "crosstalk_floor": 0.388,
+   "random_max_floor": 0.058,
+   "n_obs": 84
+  }
+ },
+ {
+  "id": "write.inrange.y.k4",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L15.717, mlp.L14.937, mlp.L1.1685, mlp.L14.1927 (layers [1, 14, 15]); additive on down_proj input, all 50 action tokens, all 10 flow steps",
+  "does": "moves the chunk endpoint in y, cleanest writer found (cross-talk 0.05)",
+  "gain": "0.919 command units (e42 feature y), cross-talk max 0.051",
+  "file": "atlas/measured/inrange_B4_mlp-head.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L15.717",
+   "mlp.L14.937",
+   "mlp.L1.1685",
+   "mlp.L14.1927"
+  ],
+  "coef": [
+   1.0,
+   1.0,
+   1.0,
+   -1.0
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   6.7,
+   6.5,
+   3.2,
+   6.8
+  ],
+  "crosstalk": {
+   "x": 0.01,
+   "y": 0.919,
+   "z": 0.033,
+   "rx": -0.029,
+   "ry": -0.046,
+   "rz": -0.051,
+   "grip": 0.003,
+   "speed": 0.016
+  },
+  "controls": {
+   "random_same_size_push_max": 0.021,
+   "ratio_vs_random": 43.8,
+   "flip_sign": -0.944,
+   "shuffled_units": 0.072,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 81,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp,head 4,8",
+  "transfer_floor_scene": {
+   "gain_spatial": 0.919,
+   "gain_floor": 0.896,
+   "crosstalk_floor": 0.518,
+   "random_max_floor": 0.042,
+   "n_obs": 84
+  }
+ },
+ {
+  "id": "write.inrange.z.k4",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L15.196, mlp.L0.723, mlp.L15.608, mlp.L0.973 (layers [0, 15]); additive on down_proj input, all 50 action tokens, all 10 flow steps",
+  "does": "moves the endpoint in z; side effect on speed (0.40)",
+  "gain": "0.91 command units (e42 feature z), cross-talk max 0.398",
+  "file": "atlas/measured/inrange_B4_mlp-head.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L15.196",
+   "mlp.L0.723",
+   "mlp.L15.608",
+   "mlp.L0.973"
+  ],
+  "coef": [
+   -1.0,
+   1.0,
+   1.0,
+   0.39
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   3.9,
+   2.3,
+   7.4,
+   2.1
+  ],
+  "crosstalk": {
+   "x": -0.059,
+   "y": 0.008,
+   "z": 0.91,
+   "rx": -0.015,
+   "ry": -0.039,
+   "rz": -0.028,
+   "grip": 0.027,
+   "speed": 0.398
+  },
+  "controls": {
+   "random_same_size_push_max": 0.046,
+   "ratio_vs_random": 19.8,
+   "flip_sign": -0.885,
+   "shuffled_units": -0.081,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 81,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp,head 4,8",
+  "transfer_floor_scene": {
+   "gain_spatial": 0.91,
+   "gain_floor": 1.1,
+   "crosstalk_floor": 0.268,
+   "random_max_floor": 0.014,
+   "n_obs": 84
+  }
+ },
+ {
+  "id": "write.inrange.rz.k8",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L15.654, mlp.L15.13, mlp.L15.1890, mlp.L15.489, mlp.L15.123, mlp.L15.516, mlp.L15.491, mlp.L13.910 (layers [13, 15]); additive on down_proj input, all 50 action tokens, all 10 flow steps",
+  "does": "turns the wrist about z (0.3 rad per gain 1), all 8 neurons in expert L15",
+  "gain": "0.906 command units (e42 feature rz), cross-talk max 0.055",
+  "file": "atlas/measured/inrange_B4_mlp-head.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L15.654",
+   "mlp.L15.13",
+   "mlp.L15.1890",
+   "mlp.L15.489",
+   "mlp.L15.123",
+   "mlp.L15.516",
+   "mlp.L15.491",
+   "mlp.L13.910"
+  ],
+  "coef": [
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0,
+   -1.0,
+   -1.0
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   6.1,
+   5.2,
+   5.2,
+   4.3,
+   5.0,
+   3.7,
+   5.1,
+   6.1
+  ],
+  "crosstalk": {
+   "x": 0.006,
+   "y": 0.055,
+   "z": -0.01,
+   "rx": -0.021,
+   "ry": 0.031,
+   "rz": 0.906,
+   "grip": -0.002,
+   "speed": -0.053
+  },
+  "controls": {
+   "random_same_size_push_max": 0.025,
+   "ratio_vs_random": 36.2,
+   "flip_sign": -0.905,
+   "shuffled_units": 0.052,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 81,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp,head 4,8",
+  "transfer_floor_scene": {
+   "gain_spatial": 0.906,
+   "gain_floor": 1.013,
+   "crosstalk_floor": 0.033,
+   "random_max_floor": 0.04,
+   "n_obs": 84
+  }
+ },
+ {
+  "id": "write.inrange.ry.k8",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L13.1160, mlp.L14.625, mlp.L15.1261, mlp.L14.917, mlp.L14.1628, mlp.L12.1093, mlp.L15.592, mlp.L15.29 (layers [12, 13, 14, 15]); additive on down_proj input, all 50 action tokens, all 10 flow steps",
+  "does": "turns the wrist about y",
+  "gain": "0.736 command units (e42 feature ry), cross-talk max 0.098",
+  "file": "atlas/measured/inrange_B4_mlp-head.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L13.1160",
+   "mlp.L14.625",
+   "mlp.L15.1261",
+   "mlp.L14.917",
+   "mlp.L14.1628",
+   "mlp.L12.1093",
+   "mlp.L15.592",
+   "mlp.L15.29"
+  ],
+  "coef": [
+   -1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   -1.0,
+   1.0
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   6.1,
+   5.3,
+   6.0,
+   6.3,
+   8.1,
+   4.4,
+   6.6,
+   5.4
+  ],
+  "crosstalk": {
+   "x": 0.053,
+   "y": 0.039,
+   "z": 0.098,
+   "rx": -0.012,
+   "ry": 0.736,
+   "rz": -0.037,
+   "grip": -0.009,
+   "speed": 0.08
+  },
+  "controls": {
+   "random_same_size_push_max": 0.018,
+   "ratio_vs_random": 40.9,
+   "flip_sign": -0.74,
+   "shuffled_units": 0.033,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 81,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp,head 4,8",
+  "transfer_floor_scene": {
+   "gain_spatial": 0.736,
+   "gain_floor": 0.739,
+   "crosstalk_floor": 0.088,
+   "random_max_floor": 0.03,
+   "n_obs": 84
+  }
+ },
+ {
+  "id": "write.inrange.speed.k4",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L0.973, mlp.L0.1137, mlp.L0.545, mlp.L15.654 (layers [0, 15]); additive on down_proj input, all 50 action tokens, all 10 flow steps",
+  "does": "changes the speed of the first 10 steps, 3 of 4 neurons in expert L0",
+  "gain": "1.008 command units (e42 feature speed), cross-talk max 0.07",
+  "file": "atlas/measured/inrange_B4_mlp-head.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L0.973",
+   "mlp.L0.1137",
+   "mlp.L0.545",
+   "mlp.L15.654"
+  ],
+  "coef": [
+   1.0,
+   -1.0,
+   -1.0,
+   -0.661
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   2.1,
+   2.5,
+   2.8,
+   6.1
+  ],
+  "crosstalk": {
+   "x": 0.019,
+   "y": -0.026,
+   "z": 0.07,
+   "rx": -0.04,
+   "ry": -0.025,
+   "rz": 0.007,
+   "grip": 0.045,
+   "speed": 1.008
+  },
+  "controls": {
+   "random_same_size_push_max": 0.031,
+   "ratio_vs_random": 32.5,
+   "flip_sign": -1.235,
+   "shuffled_units": 0.0,
+   "consistency_sign": 0.98
+  },
+  "n_obs": 81,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp,head 4,8",
+  "transfer_floor_scene": {
+   "gain_spatial": 1.008,
+   "gain_floor": 0.238,
+   "crosstalk_floor": 0.434,
+   "random_max_floor": 0.058,
+   "n_obs": 84
+  }
+ },
+ {
+  "id": "write.inrange.rx.k8",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L14.1676, mlp.L14.205, mlp.L13.1331, mlp.L13.912, mlp.L0.1811, mlp.L15.1000, mlp.L12.1093, mlp.L0.801 (layers [0, 12, 13, 14, 15]); additive on down_proj input, all 50 action tokens, all 10 flow steps",
+  "does": "turns about x: clean but weak in range (0.46 at 8 neurons)",
+  "gain": "0.464 command units (e42 feature rx), cross-talk max 0.11",
+  "file": "atlas/measured/inrange_B4_mlp-head.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L14.1676",
+   "mlp.L14.205",
+   "mlp.L13.1331",
+   "mlp.L13.912",
+   "mlp.L0.1811",
+   "mlp.L15.1000",
+   "mlp.L12.1093",
+   "mlp.L0.801"
+  ],
+  "coef": [
+   1.0,
+   1.0,
+   1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   -1.0
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   5.7,
+   4.4,
+   5.9,
+   5.7,
+   1.8,
+   7.8,
+   4.4,
+   3.0
+  ],
+  "crosstalk": {
+   "x": -0.094,
+   "y": 0.06,
+   "z": -0.027,
+   "rx": 0.464,
+   "ry": -0.014,
+   "rz": -0.055,
+   "grip": -0.014,
+   "speed": -0.11
+  },
+  "controls": {
+   "random_same_size_push_max": 0.009,
+   "ratio_vs_random": 51.6,
+   "flip_sign": -0.477,
+   "shuffled_units": 0.007,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 81,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp,head 4,8",
+  "transfer_floor_scene": {
+   "gain_spatial": 0.464,
+   "gain_floor": 0.396,
+   "crosstalk_floor": 0.12,
+   "random_max_floor": 0.01,
+   "n_obs": 84
+  }
+ },
+ {
+  "id": "write.inrange.x10.swapfloor.k16",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L12.1989, mlp.L12.1493, mlp.L15.437, mlp.L15.1268, mlp.L14.1541, mlp.L0.512, mlp.L0.1201, mlp.L1.362, mlp.L0.401, mlp.L13.604, mlp.L0.246, mlp.L13.798, mlp.L14.190, mlp.L15.1201, mlp.L13.2037, mlp.L12.1806; additive, all tokens and flow steps",
+  "does": "moves the first-10-step displacement in x on the object floor scene; one axis of the final-test actuator",
+  "gain": "0.531 command units (early feature x), cross-talk max 0.642",
+  "file": "atlas/measured/actuator.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "held-out",
+  "units": [
+   "mlp.L12.1989",
+   "mlp.L12.1493",
+   "mlp.L15.437",
+   "mlp.L15.1268",
+   "mlp.L14.1541",
+   "mlp.L0.512",
+   "mlp.L0.1201",
+   "mlp.L1.362",
+   "mlp.L0.401",
+   "mlp.L13.604",
+   "mlp.L0.246",
+   "mlp.L13.798",
+   "mlp.L14.190",
+   "mlp.L15.1201",
+   "mlp.L13.2037",
+   "mlp.L12.1806"
+  ],
+  "coef": [
+   1.0,
+   1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   1.0,
+   1.0,
+   -1.0,
+   1.0
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   3.4,
+   6.3,
+   5.3,
+   5.9,
+   6.2,
+   3.4,
+   3.2,
+   2.3,
+   2.9,
+   5.1,
+   2.3,
+   5.1,
+   4.2,
+   4.6,
+   5.9,
+   4.7
+  ],
+  "crosstalk": {
+   "x": 0.531,
+   "y": -0.105,
+   "z": -0.079,
+   "rx": -0.009,
+   "ry": -0.038,
+   "rz": -0.018,
+   "grip": -0.052,
+   "speed": 0.642
+  },
+  "controls": {
+   "random_same_size_push_max": 0.011,
+   "ratio_vs_random": 48.3,
+   "flip_sign": -0.492,
+   "shuffled_units": -0.013,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 84,
+  "reproduce": "cd atlas && source env.sh && SIG_REC=$PWD/outputs/programs/frozen/libero_object_swap__5 SIG_FEATS=early SIG_TAG=_swap5early SIG_ALLCHUNKS=1 ONLY=x,y,z,grip sh -c '.venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp 4,8,16'",
+  "closed_loop": "final-test actuator (x10,y10,z10 sets, 16 neurons each, push clipped at 6 RMS) inside atlas_reach.py on libero_object_swap/5 dev eps 6-15: 10/10; same program with actuator off 0/10, wrong sign 0/5, shuffled units (same layers, same push) 0/5; frozen 0/6 (eps 0-5)",
+  "held_out": "atlas_reach (x10+y10+z10 sets, <= 6 RMS) libero_object_swap/5 eps 20-49: 29/30 vs frozen 0/30 (driver, PROMOTED)",
+  "transfer": "same program, no refit: libero_object_swap task 0 (alphabet soup) 5/5, task 3 (bbq sauce) 5/5, dev eps 0-4"
+ },
+ {
+  "id": "write.inrange.y10.swapfloor.k16",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L12.1989, mlp.L15.717, mlp.L15.1528, mlp.L0.1061, mlp.L1.1549, mlp.L0.1034, mlp.L0.973, mlp.L0.1569, mlp.L2.1151, mlp.L12.789, mlp.L14.627, mlp.L15.640, mlp.L14.1783, mlp.L14.1241, mlp.L15.859, mlp.L15.371; additive, all tokens and flow steps",
+  "does": "moves the first-10-step displacement in y on the object floor scene; one axis of the final-test actuator",
+  "gain": "0.636 command units (early feature y), cross-talk max 0.135",
+  "file": "atlas/measured/actuator.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "held-out",
+  "units": [
+   "mlp.L12.1989",
+   "mlp.L15.717",
+   "mlp.L15.1528",
+   "mlp.L0.1061",
+   "mlp.L1.1549",
+   "mlp.L0.1034",
+   "mlp.L0.973",
+   "mlp.L0.1569",
+   "mlp.L2.1151",
+   "mlp.L12.789",
+   "mlp.L14.627",
+   "mlp.L15.640",
+   "mlp.L14.1783",
+   "mlp.L14.1241",
+   "mlp.L15.859",
+   "mlp.L15.371"
+  ],
+  "coef": [
+   -1.0,
+   1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   1.0,
+   -1.0
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   3.4,
+   8.2,
+   12.2,
+   2.0,
+   2.2,
+   2.0,
+   2.1,
+   2.6,
+   3.3,
+   3.9,
+   7.0,
+   4.4,
+   5.3,
+   6.2,
+   9.0,
+   3.0
+  ],
+  "crosstalk": {
+   "x": -0.058,
+   "y": 0.636,
+   "z": -0.015,
+   "rx": -0.008,
+   "ry": -0.093,
+   "rz": -0.013,
+   "grip": -0.115,
+   "speed": 0.135
+  },
+  "controls": {
+   "random_same_size_push_max": 0.018,
+   "ratio_vs_random": 35.3,
+   "flip_sign": -0.631,
+   "shuffled_units": 0.012,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 84,
+  "reproduce": "cd atlas && source env.sh && SIG_REC=$PWD/outputs/programs/frozen/libero_object_swap__5 SIG_FEATS=early SIG_TAG=_swap5early SIG_ALLCHUNKS=1 ONLY=x,y,z,grip sh -c '.venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp 4,8,16'",
+  "closed_loop": "final-test actuator (x10,y10,z10 sets, 16 neurons each, push clipped at 6 RMS) inside atlas_reach.py on libero_object_swap/5 dev eps 6-15: 10/10; same program with actuator off 0/10, wrong sign 0/5, shuffled units (same layers, same push) 0/5; frozen 0/6 (eps 0-5)",
+  "held_out": "atlas_reach (x10+y10+z10 sets, <= 6 RMS) libero_object_swap/5 eps 20-49: 29/30 vs frozen 0/30 (driver, PROMOTED)",
+  "transfer": "same program, no refit: libero_object_swap task 0 (alphabet soup) 5/5, task 3 (bbq sauce) 5/5, dev eps 0-4"
+ },
+ {
+  "id": "write.inrange.z10.swapfloor.k16",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "expert MLP neurons mlp.L15.196, mlp.L0.723, mlp.L15.1054, mlp.L11.43, mlp.L15.2045, mlp.L15.608, mlp.L0.973, mlp.L0.1811, mlp.L11.882, mlp.L2.315, mlp.L0.1061, mlp.L15.64, mlp.L10.1313, mlp.L14.1413, mlp.L1.1685, mlp.L15.890; additive, all tokens and flow steps",
+  "does": "moves the first-10-step displacement in z on the object floor scene; one axis of the final-test actuator",
+  "gain": "0.722 command units (early feature z), cross-talk max 0.377",
+  "file": "atlas/measured/actuator.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "held-out",
+  "units": [
+   "mlp.L15.196",
+   "mlp.L0.723",
+   "mlp.L15.1054",
+   "mlp.L11.43",
+   "mlp.L15.2045",
+   "mlp.L15.608",
+   "mlp.L0.973",
+   "mlp.L0.1811",
+   "mlp.L11.882",
+   "mlp.L2.315",
+   "mlp.L0.1061",
+   "mlp.L15.64",
+   "mlp.L10.1313",
+   "mlp.L14.1413",
+   "mlp.L1.1685",
+   "mlp.L15.890"
+  ],
+  "coef": [
+   -1.0,
+   1.0,
+   1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   -1.0,
+   -0.804,
+   1.0
+  ],
+  "push_rms": 4.0,
+  "natural_max_rms": [
+   3.5,
+   2.1,
+   3.4,
+   4.4,
+   5.8,
+   9.1,
+   2.1,
+   1.8,
+   4.7,
+   2.1,
+   2.0,
+   5.3,
+   4.2,
+   7.8,
+   2.5,
+   7.5
+  ],
+  "crosstalk": {
+   "x": -0.084,
+   "y": 0.066,
+   "z": 0.722,
+   "rx": -0.047,
+   "ry": 0.065,
+   "rz": -0.098,
+   "grip": 0.175,
+   "speed": 0.377
+  },
+  "controls": {
+   "random_same_size_push_max": 0.036,
+   "ratio_vs_random": 20.1,
+   "flip_sign": -0.569,
+   "shuffled_units": 0.034,
+   "consistency_sign": 1.0
+  },
+  "n_obs": 84,
+  "reproduce": "cd atlas && source env.sh && SIG_REC=$PWD/outputs/programs/frozen/libero_object_swap__5 SIG_FEATS=early SIG_TAG=_swap5early SIG_ALLCHUNKS=1 ONLY=x,y,z,grip sh -c '.venv/bin/python library/atlas/tools/sig_all.py && .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp 4,8,16'",
+  "closed_loop": "final-test actuator (x10,y10,z10 sets, 16 neurons each, push clipped at 6 RMS) inside atlas_reach.py on libero_object_swap/5 dev eps 6-15: 10/10; same program with actuator off 0/10, wrong sign 0/5, shuffled units (same layers, same push) 0/5; frozen 0/6 (eps 0-5)",
+  "held_out": "atlas_reach (x10+y10+z10 sets, <= 6 RMS) libero_object_swap/5 eps 20-49: 29/30 vs frozen 0/30 (driver, PROMOTED)",
+  "transfer": "same program, no refit: libero_object_swap task 0 (alphabet soup) 5/5, task 3 (bbq sauce) 5/5, dev eps 0-4"
+ },
+ {
+  "id": "write.inrange.grip.k16",
+  "kind": "write (sparse in-range neuron set)",
+  "site": "mlp.L0.1353, mlp.L0.1061, mlp.L0.1159, mlp.L0.1564, mlp.L0.1595, mlp.L13.562, mlp.L1.1091, mlp.L8.1313, mlp.L0.1379, mlp.L15.1380, mlp.L3.576, mlp.L13.1484, mlp.L12.977, mlp.L1.834, mlp.L14.1082, mlp.L0.1540",
+  "does": "gripper writer, 9 of 16 neurons in expert L0-L1 (rx writers are in L13-14: the two separate by depth); same gain on decision and saturated chunks",
+  "gain": "decision chunks 0.388 vs saturated chunks 0.362 command units (1 = 0.5 grip action); cross-talk 0.07",
+  "file": "atlas/measured/grip_decision_B4.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L0.1353",
+   "mlp.L0.1061",
+   "mlp.L0.1159",
+   "mlp.L0.1564",
+   "mlp.L0.1595",
+   "mlp.L13.562",
+   "mlp.L1.1091",
+   "mlp.L8.1313",
+   "mlp.L0.1379",
+   "mlp.L15.1380",
+   "mlp.L3.576",
+   "mlp.L13.1484",
+   "mlp.L12.977",
+   "mlp.L1.834",
+   "mlp.L14.1082",
+   "mlp.L0.1540"
+  ],
+  "coef": [
+   1.0,
+   -1.0,
+   1.0,
+   1.0,
+   -1.0,
+   -1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   1.0,
+   -1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   -1.0
+  ],
+  "push_rms": 4.0,
+  "controls": {
+   "random_same_size_max": 0.021,
+   "ratio_vs_random": 18.5,
+   "flip": -0.405,
+   "shuffled_units": 0.002
+  },
+  "n_obs": 65,
+  "reproduce": "cd atlas && source env.sh && cd library/atlas/tools && ../../../.venv/bin/python grip_decision.py 4"
+ },
+ {
+  "id": "write.grip.heads.decision.k4",
+  "kind": "write (head gains, phase-gated)",
+  "site": "head.L10.5, head.L13.10, head.L0.13, head.L11.6",
+  "does": "gains in [0,3]x on 4 expert heads (x3 L10.5, L0.13, L11.6; L13.10 off) push the gripper toward closing ONLY on decision chunks",
+  "gain": "decision chunks 0.586 vs saturated chunks 0.209 command units (1 = 0.5 grip action); cross-talk 0.22",
+  "file": "atlas/measured/grip_decision_B4.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "head.L10.5",
+   "head.L13.10",
+   "head.L0.13",
+   "head.L11.6"
+  ],
+  "coef": [
+   2.0,
+   -1.0,
+   2.0,
+   2.0
+  ],
+  "push_rms": "head gain 0x..3x",
+  "controls": {
+   "random_same_size_max": 0.134,
+   "ratio_vs_random": 4.4,
+   "flip": "not valid for heads (negates the head)",
+   "shuffled_units": 0.011
+  },
+  "n_obs": 65,
+  "reproduce": "cd atlas && source env.sh && cd library/atlas/tools && ../../../.venv/bin/python grip_decision.py 4"
+ },
+ {
+  "id": "map.writer_depth.expert",
+  "kind": "map (first-order, per 1-RMS push)",
+  "site": "all 16 x 2048 expert MLP neurons, 16 x 15 expert heads",
+  "does": "largest in-range effect per neuron: translation x/y/z, ry, rz in expert L12-L15 (purity 0.9+); speed and gripper in L0-L1; rx weak everywhere (L13-14). Earlier sparse sets were searched at L0 only, hence 30-570x RMS",
+  "gain": "sum |effect| per RMS on x by layer: L0 4.5, L1-L9 2.2-3.6, L12 6.1, L13 7.6, L14 8.1, L15 8.3",
+  "file": "atlas/measured/sig_all.npz",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": "all",
+  "push_rms": 1,
+  "controls": "first-order map; individual sets verified above",
+  "n_obs": 81,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/sig_all.py"
+ },
+ {
+  "id": "read.holding.expert_L3-L5",
+  "kind": "read (single neurons)",
+  "site": "mlp.L3.741, mlp.L5.1797, mlp.L5.861, mlp.L8.1555",
+  "does": "read 'holding an object' (finger gap 4-34 mm from proprioception); candidates for the WHEN of a gated grip/transport circuit",
+  "gain": "eval AUROC mlp.L3.741 0.852, mlp.L5.1797 0.826, mlp.L5.861 0.857, mlp.L8.1555 0.82",
+  "file": "atlas/measured/readers.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "measured",
+  "units": [
+   "mlp.L3.741",
+   "mlp.L5.1797",
+   "mlp.L5.861",
+   "mlp.L8.1555"
+  ],
+  "push_rms": 0,
+  "controls": {
+   "random_neuron_eval_auroc_absdev_p95": 0.211,
+   "shuffled_labels_within_file_top3": [
+    0.406,
+    0.565,
+    0.482
+   ]
+  },
+  "n_obs": 494,
+  "reproduce": "cd atlas && source env.sh && .venv/bin/python library/atlas/tools/readers.py"
+ },
+ {
+  "id": "write.inrange.xyz10.swapfloor.k32",
+  "kind": "write (in-range neuron sets, 3 axes)",
+  "site": "expert MLP, 32 neurons per axis (91 distinct), L0-L2 and L10-L15; list in measured/actuator32.json",
+  "does": "moves the first-10-step displacement x/y/z on the floor scene; strict in-range actuator of the final test",
+  "gain": "x10 0.86, y10 1.02, z10 1.16 command units at 4 RMS; cross-talk outside speed <= 0.21",
+  "file": "atlas/measured/actuator32.json",
+  "source": "ATLAS run 2026-12-22",
+  "status": "held-out",
+  "units": {
+   "x10": [
+    [
+     12,
+     1989
+    ],
+    [
+     12,
+     1493
+    ],
+    [
+     15,
+     437
+    ],
+    [
+     15,
+     1268
+    ],
+    [
+     14,
+     1541
+    ],
+    [
+     0,
+     512
+    ],
+    [
+     0,
+     1201
+    ],
+    [
+     1,
+     362
+    ],
+    [
+     0,
+     401
+    ],
+    [
+     13,
+     604
+    ],
+    [
+     0,
+     246
+    ],
+    [
+     13,
+     798
+    ],
+    [
+     14,
+     190
+    ],
+    [
+     15,
+     1201
+    ],
+    [
+     13,
+     2037
+    ],
+    [
+     12,
+     1806
+    ],
+    [
+     0,
+     206
+    ],
+    [
+     14,
+     1801
+    ],
+    [
+     15,
+     1880
+    ],
+    [
+     13,
+     1820
+    ],
+    [
+     14,
+     836
+    ],
+    [
+     15,
+     1956
+    ],
+    [
+     13,
+     1877
+    ],
+    [
+     13,
+     1279
+    ],
+    [
+     15,
+     2018
+    ],
+    [
+     13,
+     1023
+    ],
+    [
+     3,
+     1771
+    ],
+    [
+     12,
+     953
+    ],
+    [
+     15,
+     1380
+    ],
+    [
+     12,
+     977
+    ],
+    [
+     0,
+     314
+    ],
+    [
+     15,
+     667
+    ]
+   ],
+   "y10": [
+    [
+     12,
+     1989
+    ],
+    [
+     15,
+     717
+    ],
+    [
+     15,
+     1528
+    ],
+    [
+     0,
+     1061
+    ],
+    [
+     1,
+     1549
+    ],
+    [
+     0,
+     1034
+    ],
+    [
+     0,
+     973
+    ],
+    [
+     0,
+     1569
+    ],
+    [
+     2,
+     1151
+    ],
+    [
+     12,
+     789
+    ],
+    [
+     14,
+     627
+    ],
+    [
+     15,
+     640
+    ],
+    [
+     14,
+     1783
+    ],
+    [
+     14,
+     1241
+    ],
+    [
+     15,
+     859
+    ],
+    [
+     15,
+     371
+    ],
+    [
+     15,
+     716
+    ],
+    [
+     13,
+     16
+    ],
+    [
+     14,
+     1577
+    ],
+    [
+     15,
+     1970
+    ],
+    [
+     14,
+     1426
+    ],
+    [
+     14,
+     229
+    ],
+    [
+     3,
+     576
+    ],
+    [
+     15,
+     1327
+    ],
+    [
+     14,
+     1259
+    ],
+    [
+     15,
+     1486
+    ],
+    [
+     9,
+     1888
+    ],
+    [
+     15,
+     1969
+    ],
+    [
+     15,
+     910
+    ],
+    [
+     15,
+     1921
+    ],
+    [
+     11,
+     1242
+    ],
+    [
+     13,
+     1086
+    ]
+   ],
+   "z10": [
+    [
+     15,
+     196
+    ],
+    [
+     0,
+     723
+    ],
+    [
+     15,
+     1054
+    ],
+    [
+     11,
+     43
+    ],
+    [
+     15,
+     2045
+    ],
+    [
+     15,
+     608
+    ],
+    [
+     0,
+     973
+    ],
+    [
+     0,
+     1811
+    ],
+    [
+     11,
+     882
+    ],
+    [
+     2,
+     315
+    ],
+    [
+     0,
+     1061
+    ],
+    [
+     15,
+     64
+    ],
+    [
+     10,
+     1313
+    ],
+    [
+     14,
+     1413
+    ],
+    [
+     1,
+     1685
+    ],
+    [
+     15,
+     890
+    ],
+    [
+     13,
+     152
+    ],
+    [
+     14,
+     444
+    ],
+    [
+     0,
+     314
+    ],
+    [
+     11,
+     1401
+    ],
+    [
+     9,
+     115
+    ],
+    [
+     1,
+     1806
+    ],
+    [
+     13,
+     1250
+    ],
+    [
+     12,
+     921
+    ],
+    [
+     12,
+     1894
+    ],
+    [
+     11,
+     1388
+    ],
+    [
+     15,
+     859
+    ],
+    [
+     9,
+     476
+    ],
+    [
+     0,
+     1124
+    ],
+    [
+     11,
+     1274
+    ],
+    [
+     10,
+     2026
+    ],
+    [
+     11,
+     1559
+    ]
+   ]
+  },
+  "push_rms": 4.0,
+  "natural_max_rms": "see inrange_swap5early_B4_mlp_k32.json",
+  "controls": {
+   "random_max": [
+    0.038,
+    0.031,
+    0.036
+   ],
+   "flip": [
+    -0.799,
+    -1.042,
+    -0.823
+   ],
+   "shuffled": [
+    0.031,
+    0.004,
+    0.013
+   ]
+  },
+  "n_obs": 84,
+  "held_out": "atlas_reach_k32p4b (per-axis clipping, every set <= 4 RMS; 5 shared units can reach 8) libero_object_swap/5 eps 20-49: 24/30 vs frozen 0/30 (driver, PROMOTED); dev 9/10",
+  "reproduce": "SIG_REC=... SIG_FEATS=early SIG_TAG=_swap5early SIG_ALLCHUNKS=1 ONLY=x,y,z .venv/bin/python library/atlas/tools/inrange_search.py 4 mlp 32; build_actuator.py ... 32 x,y,z actuator32.json"
+ },
+ {
+  "id": "trade.units_vs_push.final_test",
+  "kind": "map (closed-loop trade-off)",
+  "site": "final-test actuator variants",
+  "does": "how many named neurons, how far pushed, decides whether the repair works",
+  "gain": "12 neurons (x.k4,y.k4,z.k4 from the spatial scene, unchanged) <= 6 RMS: 3/10 dev; 48 neurons <= 4 RMS: 6/10; 48 <= 6 RMS: 10/10 dev, 29/30 held-out; 96 <= 4 RMS: 9/10 dev, 24/30 held-out",
+  "file": "library/programs/candidates/atlas_reach*.py",
+  "source": "ATLAS run 2026-12-22",
+  "status": "closed-loop",
+  "units": "see actuator*.json",
+  "push_rms": "4-6",
+  "controls": "actuator off 0/10, wrong sign 0/5, shuffled 0/5",
+  "n_obs": "dev eps 6-15",
+  "reproduce": "scripts/run_program.py --program library/programs/candidates/atlas_reach_k4.py --suite libero_object_swap --task 5 --episodes 6-15"
+ }
+]

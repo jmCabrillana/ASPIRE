@@ -1,0 +1,125 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{fontspec}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=1.2em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\title{\vspace{-1.3cm}\textbf{New axis: programming the weights of SmolVLA}\\[2pt]\large the harness and its two modes, discovery and repair}
+\author{}
+\date{22 December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-2.4em}
+
+\section{Why a new axis}
+Until now the agent wrote \emph{programs that run beside the frozen VLA}: hooks that add vectors, controllers, instruction
+rewrites. They solve tasks, but two comparisons (session 9 and the library-transfer run) showed two limits. A library of such
+programs did not clearly make the agent faster on new tasks, and on moved objects the agents fell back to taking over the robot
+arm. The program solved the task; the network did not change.
+
+The new axis follows ``Weight-Space Programming'' (Takehi, Teoh, Zhang and Khattab, 2026). There a model read and wrote network
+weights directly. On a 0.8B language model it found one direction that caused looping and removed it from 64 output columns in
+each of two layers (0.016\% of the weights): math accuracy went from 7.9\% to 48.1\%. Its feedback was at most 50 forward passes.
+Its stated limit: an edit removes an obstacle, it does not add a skill.
+
+\textbf{The goal.} An agent that truly programs SmolVLA: its output is a \emph{new set of weights}, not a program. And a library that
+is a \emph{map from neurons and weights to actions and repairs}, so that the next repair is cheaper.
+
+\section{The harness}
+\begin{itemize}
+\item \textbf{Deliverable = a checkpoint.} A file with weight changes (deltas added to existing weights) and/or new gated units
+appended to any MLP. A fixed loader puts it into the model; then the VLA runs with no hooks, no steering and no rewriting.
+The verification driver refuses anything else: another program, or a changed loader.
+\item \textbf{Cheap feedback first.} Batched forward passes on saved observations score a candidate edit in seconds. The simulator
+confirms. Held-out episodes (20--49) are never used during development.
+\item \textbf{Safety.} Agent-written checkpoints load as tensors only (no code). Agents and their GPU jobs run in a sandbox with no
+network, no credentials and only their own folder writable.
+\item \textbf{What stays.} Inputs and actions unchanged; no simulator ground truth inside an edit (it may label analysis data, flagged);
+a control of the same size that fails; a check that known tasks still work.
+\item \textbf{What is dropped.} The ban on any training as an \emph{analysis} tool (gradients, fits) and the rule to start from a recipe.
+Every edit records whether it was hand-designed, solved in closed form, fitted or trained.
+\end{itemize}
+
+\section{The two modes}
+\begin{center}
+\begin{tikzpicture}[font=\small, node distance=4mm and 6mm,
+  box/.style={draw, rounded corners=2pt, fill=#1, align=left, inner sep=4pt, text width=4.6cm},
+  lib/.style={draw, rounded corners=2pt, fill=gray!12, align=center, inner sep=5pt, text width=4.2cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[box=blue!8] (d1) {\textbf{Discovery}: map the network\\ read units: what changes them};
+\node[box=blue!8, below=of d1] (d2) {write units: what they do to the 8 action features (gain, cross-talk, size, push)};
+\node[box=blue!8, below=of d2] (d3) {new kinds of edit, proved with a control};
+\node[lib, right=12mm of d2] (L) {\textbf{Library}\\[2pt] \emph{atlas}: unit $\to$ reads / writes\\ \emph{edit library}: checkpoints with\\ what they change and evidence};
+\node[box=green!8, right=12mm of L, yshift=9mm] (r1) {\textbf{Repair}: a new failure\\ check: does the skill exist?};
+\node[box=green!8, below=of r1] (r2) {find the obstacle; look it up in the atlas and the edit library};
+\node[box=green!8, below=of r2] (r3) {write a checkpoint; verify on held-out setups and on known tasks};
+\draw[arr] (d1)--(d2); \draw[arr] (d2)--(d3); \draw[arr] (r1)--(r2); \draw[arr] (r2)--(r3);
+\draw[arr] (d3.east) -- node[below, sloped, font=\footnotesize]{new entries} (L.south west);
+\draw[arr] (L.east) -- node[above, font=\footnotesize]{lookup} (r2.west);
+\draw[arr, dashed] (r3.south) |- ++(0,-6mm) -| node[pos=.25, below, font=\footnotesize]{verified edit, or a gap for discovery} (L.south);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Discovery mode} builds the map. Its score is the number of verified entries, not a task score. An entry names a place
+(``expert layer 0 MLP, neurons 1615, 402, 586, 601'', ``expert layer 13 cross-attention, head 5''), what it reads, what writing to
+it does to the action, how many units it uses, how far it pushes them beyond their normal range, and the control it passed. Open
+problems: small unit sets that stay in their normal range; readers of task facts (object held, phase, target offset) paired with
+writers, which together form a gated circuit; heads that carry where the named object is.
+
+\textbf{Repair mode} uses the map. First a check: does the frozen VLA succeed under another input at the same state (the skill
+exists, an obstacle hides it)? Then the agent finds the obstacle (which tokens, heads, neurons carry the failure), looks it up,
+writes a checkpoint and verifies it. A failure the map cannot explain becomes a task for discovery mode.
+
+\section{Milestones}
+{\small\begin{tabularx}{\textwidth}{@{}p{3.6cm} Y p{4.4cm}@{}}
+\toprule
+milestone & test & success \\
+\midrule
+M1 read weights & tell what an unknown edit does from its tensors alone & $\geq$80\% on 30 unseen edits \\
+M2 remove an obstacle & reworded instruction (libero\_10\_lan 4): remove the directions that carry the misreading & $\geq$20/30 held-out (frozen 0/30), $\leq$0.1\% of weights \\
+M3 compile a controller & feedback reach into $\leq$32 appended units, with no outside computation & $\geq$18/30, beats lever-only and frozen \\
+M4 write a new circuit & moved objects (libero\_object\_swap 5): from where the object is seen to a gated reach correction & $\geq$15/30 (frozen 0/30), then 2 more layouts \\
+M5 compose & language + reach + release edits in one checkpoint & $\geq$90\% of each gain, known tasks within 5 points \\
+\bottomrule
+\end{tabularx}}
+
+\vspace{3pt}\noindent\textbf{Does the library speed up programming?} Arms: tools only, recipe cards, atlas, atlas plus ready edits.
+Eight new targets, three runs per arm. Main measure: time to the first verified repair. A win needs 2$\times$ faster, or clearly more
+targets solved at the same budget.
+
+\section{First data: what the atlas already shows}
+\begin{itemize}
+\item \textbf{Every hand feature is writable.} 72 measured knobs (8 features $\times$ 3 phases $\times$ expert layers 0, 4, 8):
+gain 0.5--1.2 of the command, random directions $\leq$0.09.
+\item \textbf{But the knobs are dense.} About 900 of the 2048 neurons of a layer carry 90\% of a knob; the top 256 keep half of it.
+\item \textbf{Few neurons can do it, far out of range.} Four named neurons move the hand along x (gain 0.96) or y (0.93), but only
+when driven 68--415 times their normal size. Rotation about x and the gripper do not separate cleanly.
+\item \textbf{Two weight programs already exist.} A rank-one edit of one VLM layer teaches a word (1/30 $\to$ 29/30); a feedback
+controller compiled into 6 appended neurons reaches 18/30, though it still computes the destination outside the model at the
+start.
+\end{itemize}
+
+\section{Running now}
+\begin{itemize}
+\item \textbf{Atlas run} (Claude, 3 h): adds verified unit-level entries; final test on moved objects built only from atlas entries.
+\item \textbf{Phase 1 of the plan} (Astra via codex, 8 h): builds the weight library tools (kernel, offline evaluation, attribution
+for all 73,728 MLP neurons and 480 heads, typed edit operations with tests) and records about 2,400 observations for the full map.
+\item \textbf{Next}: the weights-only repair run on M2 and M4, two arms (no library, library), checkpoints only.
+\end{itemize}
+
+\section{Risks, and how we will see them early}
+\begin{itemize}
+\item \textbf{Readable but not causal}: units that predict a fact but do not change the action when edited. Every entry needs a causal check.
+\item \textbf{Sparse but unnatural}: small edits that only work far outside the normal activation range. Every entry reports its push.
+\item \textbf{Offline gains that vanish in closed loop}: check the first ten executed steps and the simulator early.
+\item \textbf{Missing skill}: if the network cannot see where the object is, repair is not enough and a new pathway must be written (M4).
+\item \textbf{The library becomes an archive again}: entries must be executable, measured, and shown to be reused.
+\end{itemize}
+\end{document}

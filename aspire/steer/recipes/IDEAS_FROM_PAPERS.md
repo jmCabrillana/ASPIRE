@@ -14,3 +14,6 @@ Not recipes: untested here. For discovery mode. Each needs a null, a failing con
 **Prior art to cite, so we do not claim it.** Closed loop on activations in a VLA: CTRL-STEER 2606.00269 (PID on ~10 neurons). Mixing another instruction's velocity: a baseline in Instruction
 Write-Back 2612.14234, which also reports that SmolVLA's image tokens do not carry the instruction (our "words" run found the same). Reward-guided sampling: VLS 2602.03973.
 Activation steering for LIBERO-PRO: RoboIRS, CDS, RegiSteer.
+
+**Tried.** Success versus failure (RoboIRS / COAST lead), 2026-12-21, SmolVLA on RoboCasa kettle and stand mixer, 60 tries each: success is not readable from the first call's expert
+activations (AUC .37 and .53, shuffled 95% about .67). Only the first call was tested. Before retrying: check whether the outcome belongs to the scene or to chance, then read later calls.
